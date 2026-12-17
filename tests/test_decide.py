@@ -1,0 +1,304 @@
+import pytest
+
+from authors_db import chain, seed
+from authors_db import overrides as ov
+from authors_db.candidates.base import T1_LABEL, T3_FUZZY, Candidate
+from authors_db.decide import AMBIGUOUS, MATCHED, NOT_AN_AUTHOR, NOT_FOUND, decide
+
+
+def cand(
+    qid, tier=T1_LABEL, sitelinks=10, eligible=True, birth=None, death=None, source="wikidata"
+):
+    return Candidate(
+        source=source,
+        external_id=qid,
+        label=qid,
+        description=None,
+        sitelinks=sitelinks,
+        search_rank=1,
+        match_type=tier,
+        score=100.0,
+        eligible=eligible,
+        reject_reason=None if eligible else "occupation",
+        birth_year=birth,
+        death_year=death,
+    )
+
+
+def run(wikidata, name, hint=None):
+    return decide(wikidata.candidates(name), hint)
+
+
+# --- pure rules ---------------------------------------------------------------------------
+
+
+def test_single_eligible_is_matched_high():
+    d = decide([cand("Q1")])
+    assert (d.status, d.selected.external_id, d.confidence) == (MATCHED, "Q1", "high")
+
+
+def test_no_eligible_is_not_found():
+    d = decide([cand("Q1", eligible=False), cand("Q2", tier=None)])
+    assert d.status == NOT_FOUND
+    assert d.n_candidates == 2
+
+
+def test_best_tier_wins_over_better_notoriety():
+    d = decide([cand("Q1", tier=T3_FUZZY, sitelinks=500), cand("Q2", sitelinks=3)])
+    assert d.selected.external_id == "Q2"
+
+
+def test_margin_rule_two_to_one():
+    assert decide([cand("Q1", sitelinks=20), cand("Q2", sitelinks=10)]).status == MATCHED
+    assert decide([cand("Q1", sitelinks=19), cand("Q2", sitelinks=10)]).status == AMBIGUOUS
+
+
+def test_equal_zero_sitelinks_is_ambiguous():
+    assert decide([cand("Q1", sitelinks=0), cand("Q2", sitelinks=0)]).status == AMBIGUOUS
+
+
+def test_non_eligible_notable_namesake_makes_ambiguous():
+    d = decide([cand("Q1", sitelinks=10), cand("Q2", sitelinks=30, eligible=False)])
+    assert d.status == AMBIGUOUS
+    d = decide([cand("Q1", sitelinks=10), cand("Q2", sitelinks=29, eligible=False)])
+    assert d.status == MATCHED
+
+
+def test_seed_years_must_agree():
+    ok = decide([cand("Q1", birth=1802, death=1870)], (1802, 1870))
+    bad = decide([cand("Q1", birth=1824, death=1895)], (1802, 1870))
+    assert ok.status == MATCHED
+    assert bad.status == AMBIGUOUS
+
+
+def test_seed_years_pick_the_consistent_candidate():
+    d = decide(
+        [cand("Q1", sitelinks=100, birth=1824), cand("Q2", sitelinks=90, birth=1802, death=1870)],
+        (1802, 1870),
+    )
+    assert d.selected.external_id == "Q2"
+
+
+def test_t2_unique_high_and_t2_shared_medium():
+    assert decide([cand("Q1", tier="alias")]).confidence == "high"
+    shared = decide([cand("Q1", tier="alias", sitelinks=50), cand("Q2", tier="alias")])
+    assert shared.confidence == "medium"
+    assert decide([cand("Q1", tier=T3_FUZZY)]).confidence == "medium"
+
+
+def test_secondary_source_is_low():
+    assert decide([cand("OL1A", source="openlibrary")]).confidence == "low"
+
+
+def test_determinism():
+    cands = [cand("Q5", sitelinks=7), cand("Q3", sitelinks=7), cand("Q9", sitelinks=7)]
+    assert decide(cands).candidates == decide(list(reversed(cands))).candidates
+
+
+def test_stored_candidates_keep_best_eligible():
+    cands = [cand(f"Q{i}", eligible=False, sitelinks=100 - i) for i in range(1, 8)]
+    cands += [cand("Q50", sitelinks=1), cand("Q51", sitelinks=0)]
+    stored = decide(cands).candidates
+    assert len(stored) == 5
+    assert {"Q50", "Q51"} <= {c.external_id for c in stored}
+
+
+# --- recorded cases (no network) ---------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("name", "qid"),
+    [
+        ("Ellis Bell", "Q80137"),
+        ("J. D. Robb", "Q231356"),
+        ("Фёдор Достоевский", "Q991"),
+        ("Fiódor Dostoievski", "Q991"),
+        ("Dostoyevsky", "Q991"),
+        ("Lucila Godoy Alcayaga", "Q80871"),
+        ("Encarnación Aragoneses", "Q5359012"),
+        ("Ellery Queen", "Q586362"),
+        ("Tom Wolfe", "Q216195"),
+        ("Thomas Wolfe", "Q314256"),
+        ("Alexandre Dumas", "Q38337"),
+        ("Alexandre Dumas fils", "Q169150"),
+        ("Camilo José Cela", "Q132589"),
+        ("Álvaro de Campos", "Q8076778"),
+    ],
+)
+def test_matched_cases(wikidata, name, qid):
+    d = run(wikidata, name)
+    assert d.status == MATCHED
+    assert d.selected.external_id == qid
+
+
+def test_michael_jackson_is_ambiguous_with_rejected_namesake(wikidata):
+    d = run(wikidata, "Michael Jackson")
+    assert d.status == AMBIGUOUS
+    by_id = {c.external_id: c for c in d.candidates}
+    assert by_id["Q2831"].eligible is False
+    assert by_id["Q167877"].eligible is True
+    assert sum(c.eligible for c in d.candidates) >= 2
+
+
+def test_john_gardner_is_ambiguous(wikidata):
+    d = run(wikidata, "John Gardner")
+    assert d.status == AMBIGUOUS
+    assert {"Q1381985", "Q1383799"} <= {c.external_id for c in d.candidates if c.eligible}
+
+
+def test_shelley_is_ambiguous(wikidata):
+    assert run(wikidata, "Shelley").status == AMBIGUOUS
+
+
+def test_invented_authors_are_not_found(wikidata):
+    assert run(wikidata, "Tomás Ibarrola Sáenz").status == NOT_FOUND
+    assert run(wikidata, "Lucía Benavente Ortuño").status == NOT_FOUND
+
+
+def test_mary_wollstonecraft_godwin_is_ambiguous_until_reviewed(wikidata):
+    # Two eligible exact aliases (Mary Shelley, Mary Wollstonecraft): documented deviation.
+    d = run(wikidata, "Mary Wollstonecraft Godwin")
+    assert d.status == AMBIGUOUS
+    assert {"Q47152", "Q101638"} <= {c.external_id for c in d.candidates}
+
+
+# --- chain and seed classes ---------------------------------------------------------------
+
+
+def test_placeholders_and_organizations_are_not_authors(wikidata):
+    for raw in ("Anónimo", "VV.AA.", "Real Academia Española", ""):
+        row = seed.parse_name(1, raw)
+        out = chain.resolve_row(row, [wikidata])
+        assert [r.decision.status for r in out] == [NOT_AN_AUTHOR]
+
+
+def test_multi_author_row_is_split(wikidata):
+    class Stub:
+        source = "wikidata"
+
+        def candidates(self, name):
+            return [cand(f"Q{len(name)}")]
+
+    row = seed.parse_name(7, "Jorge Luis Borges y Adolfo Bioy Casares")
+    out = chain.resolve_row(row, [Stub()])
+    assert [(r.seed_id, r.part_no, r.name) for r in out] == [
+        (7, 1, "Jorge Luis Borges"),
+        (7, 2, "Adolfo Bioy Casares"),
+    ]
+
+
+def test_ambiguous_does_not_fall_through_to_next_source():
+    class Ambiguous:
+        source = "wikidata"
+
+        def candidates(self, name):
+            return [cand("Q1", sitelinks=5), cand("Q2", sitelinks=5)]
+
+    class Second:
+        source = "openlibrary"
+        called = False
+
+        def candidates(self, name):
+            Second.called = True
+            return [cand("OL1A", source="openlibrary")]
+
+    decision, _ = chain.resolve_name("X Y", None, [Ambiguous(), Second()])
+    assert decision.status == AMBIGUOUS
+    assert not Second.called
+
+
+def test_not_found_falls_through_with_low_confidence():
+    class Empty:
+        source = "wikidata"
+
+        def candidates(self, name):
+            return []
+
+    class Second:
+        source = "openlibrary"
+
+        def candidates(self, name):
+            return [cand("OL1A", source="openlibrary")]
+
+    decision, _ = chain.resolve_name("X Y", None, [Empty(), Second()])
+    assert decision.status == MATCHED
+    assert decision.source == "openlibrary"
+    assert decision.confidence == "low"
+
+
+# --- overrides -----------------------------------------------------------------------------
+
+
+def override(action, qid="", reason="reviewed"):
+    return ov.Override("mary wollstonecraft godwin", action, qid, reason, "2026-12-17")
+
+
+def resolve_godwin(wikidata, overrides):
+    row = seed.parse_name(1, "Mary Wollstonecraft Godwin")
+    report = chain.OverrideReport()
+    out = chain.resolve_row(row, [wikidata], overrides, report)
+    return out[0], report
+
+
+def test_override_applies_and_is_retired(wikidata):
+    base, _ = resolve_godwin(wikidata, {})
+    assert base.decision.status == AMBIGUOUS
+
+    sel = {"mary wollstonecraft godwin": [override(ov.SELECT, "Q47152")]}
+    applied, report = resolve_godwin(wikidata, sel)
+    assert applied.decision.status == MATCHED
+    assert applied.decision.selected.external_id == "Q47152"
+    assert applied.decision.decided_by == "override"
+    assert applied.decision.source == "override"
+    assert report.applied[ov.SELECT] == 1
+
+    retired, _ = resolve_godwin(wikidata, {})
+    assert retired.decision.status == base.decision.status == AMBIGUOUS
+    assert retired.decision.decided_by == "rules"
+
+
+def test_reject_override_resolves_ambiguity(wikidata):
+    rej = {"mary wollstonecraft godwin": [override(ov.REJECT, "Q101638")]}
+    out, report = resolve_godwin(wikidata, rej)
+    assert out.decision.status == MATCHED
+    assert out.decision.selected.external_id == "Q47152"
+    assert report.applied[ov.REJECT] == 1
+
+
+def test_not_an_author_override(wikidata):
+    out, _ = resolve_godwin(wikidata, {"mary wollstonecraft godwin": [override(ov.NOT_AN_AUTHOR)]})
+    assert out.decision.status == NOT_AN_AUTHOR
+    assert out.decision.decided_by == "override"
+
+
+def test_stale_override_is_reported_and_ignored(wikidata):
+    class NoFetch:
+        source = "wikidata"
+
+        def candidates(self, name):
+            return wikidata.candidates(name)
+
+        def candidate_by_id(self, qid, name):
+            return None
+
+    row = seed.parse_name(1, "Mary Wollstonecraft Godwin")
+    report = chain.OverrideReport()
+    out = chain.resolve_row(
+        row, [NoFetch()], {"mary wollstonecraft godwin": [override(ov.SELECT, "Q999")]}, report
+    )
+    assert out[0].decision.status == AMBIGUOUS
+    assert len(report.stale) == 1
+
+
+def test_load_overrides(tmp_path):
+    path = tmp_path / "overrides.csv"
+    path.write_text(
+        "name_key,action,qid,reason,reviewed_at\nshelley,select,Q47152,famous one,2026-12-17\n",
+        encoding="utf-8",
+    )
+    loaded = ov.load_overrides(path)
+    assert loaded["shelley"][0].qid == "Q47152"
+    assert ov.load_overrides(tmp_path / "missing.csv") == {}
+    path.write_text("name_key,action,qid,reason,reviewed_at\nx,bogus,,r,d\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        ov.load_overrides(path)

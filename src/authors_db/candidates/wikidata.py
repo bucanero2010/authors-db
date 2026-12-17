@@ -221,6 +221,14 @@ class WikidataGenerator:
             entity=entity,
         )
 
+    def candidate_by_id(self, qid: str, name: str) -> base.Candidate | None:
+        """Fetch one entity (used by overrides). None if missing or redirected elsewhere."""
+        languages = config.SEARCH_LANGUAGES
+        entity = self.fetch_entities([qid], languages).get(qid)
+        if entity is None:
+            return None
+        return self._build(name_key(name), entity, 0, languages, None)
+
     def candidates(self, name: str) -> list[base.Candidate]:
         extra = script_language(name)
         search_languages = (*config.SEARCH_LANGUAGES, *([extra] if extra else []))

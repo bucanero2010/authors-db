@@ -126,3 +126,12 @@ KEPT_PROPERTIES = (
     "P31", "P106", "P21", "P569", "P570", "P27", "P1412", "P742",
     "P214", "P213", "P648", "P950", "P800",
 )  # fmt: skip
+
+# Decision rules (see docs/decisions.md)
+MARGIN_RATIO = 2  # best of several eligible needs >= 2x the sitelinks of the runner-up
+NOTORIETY_RATIO = 3  # a non-eligible T1 namesake with >= 3x sitelinks makes the row ambiguous
+YEAR_TOLERANCE = 1  # years of difference tolerated between seed hint and Wikidata
+MAX_STORED_CANDIDATES = 5
+MIN_ELIGIBLE_STORED = 3  # eligible candidates kept in the stored list even if ranked lower
+PIPELINE_VERSION = "0.1.0"
+OVERRIDES_PATH = ROOT / "data" / "input" / "overrides.csv"
