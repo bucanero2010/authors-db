@@ -32,3 +32,12 @@ sobre todo, las **desviaciones respecto al plan** detectadas al implementarlo.
   espera `Q47152`, que podrá fijarse con un *override* revisado (commit 11).
 - **Caché de entidades.** De cada entidad solo se conservan las propiedades usadas y se
   eliminan referencias y calificadores, para reducir el tamaño de la caché y de las *fixtures*.
+- **Escritura idempotente.** `Store.save` reemplaza las tablas derivadas en una sola
+  transacción en lugar de hacer *upserts* fila a fila; con la misma entrada produce la misma
+  base de datos. `retrieved_at` procede de la marca de tiempo de la respuesta en la caché
+  HTTP, de modo que no cambia entre ejecuciones.
+- **Columnas extra en `resolutions`.** Se añaden `name` (nombre de la parte resuelta) y
+  `reason` (regla que decidió), útiles para revisar; el resto sigue el esquema del plan.
+- **Fechas.** Con precisión inferior a un año (década, siglo) se guarda la fecha truncada a
+  ese año con su precisión, pero `*_year` queda vacío para no presentar como exacto algo que
+  no lo es.

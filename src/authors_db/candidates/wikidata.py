@@ -170,10 +170,13 @@ class WikidataGenerator:
                 props="info|labels|aliases|descriptions|sitelinks|claims",
                 languages="|".join(languages),
             )
+            fetched_at = getattr(self.http, "last_fetched_at", None)
             for key, entity in data.get("entities", {}).items():
                 if "missing" in entity:
                     continue
-                entities[entity.get("id", key)] = _slim(entity)
+                slim = _slim(entity)
+                slim["_retrieved_at"] = fetched_at
+                entities[entity.get("id", key)] = slim
         return entities
 
     # -- candidate building ------------------------------------------------------------
@@ -220,6 +223,25 @@ class WikidataGenerator:
             revision=entity.get("lastrevid"),
             entity=entity,
         )
+
+    def fetch_labels(self, ids: list[str]) -> dict[str, str]:
+        """Labels (es, falling back to en) for referenced items such as countries."""
+        labels: dict[str, str] = {}
+        unique = sorted(set(ids))
+        for start in range(0, len(unique), config.ENTITY_BATCH):
+            data = self._api(
+                action="wbgetentities",
+                ids="|".join(unique[start : start + config.ENTITY_BATCH]),
+                props="labels",
+                languages="|".join(config.SEARCH_LANGUAGES),
+            )
+            for key, entity in data.get("entities", {}).items():
+                found = entity.get("labels", {})
+                for lang in config.SEARCH_LANGUAGES:
+                    if lang in found:
+                        labels[key] = found[lang]["value"]
+                        break
+        return labels
 
     def candidate_by_id(self, qid: str, name: str) -> base.Candidate | None:
         """Fetch one entity (used by overrides). None if missing or redirected elsewhere."""

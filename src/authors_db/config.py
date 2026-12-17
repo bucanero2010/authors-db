@@ -135,3 +135,12 @@ MAX_STORED_CANDIDATES = 5
 MIN_ELIGIBLE_STORED = 3  # eligible candidates kept in the stored list even if ranked lower
 PIPELINE_VERSION = "0.1.0"
 OVERRIDES_PATH = ROOT / "data" / "input" / "overrides.csv"
+
+# Claim extraction
+SCHEMA_PATH = ROOT / "sql" / "schema.sql"
+DB_PATH = ROOT / "data" / "output" / "authors.db"
+OUTPUT_DIR = ROOT / "data" / "output"
+GENDERS = {"Q6581097": "male", "Q6581072": "female"}  # others: label from Wikidata
+CALENDARS = {"Q1985727": "gregorian", "Q1985786": "julian"}
+ENTITY_TYPES = {HUMAN: "human", **{q: n.replace(" ", "_") for q, n in PSEUDONYM_TYPES.items()}}
+SITE_URLS = {"eswiki": "https://es.wikipedia.org/wiki/", "enwiki": "https://en.wikipedia.org/wiki/"}

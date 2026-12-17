@@ -6,6 +6,7 @@ import email.utils
 import time
 from collections import defaultdict
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -64,6 +65,9 @@ class HttpClient:
         self._sleep = sleep
         self._clock = clock
         self._last_request: float | None = None
+        # UTC timestamp (ISO, seconds) at which the last returned payload was fetched from
+        # the network. For cached responses it is the original fetch time, so it is stable.
+        self.last_fetched_at: str | None = None
         self.stats: dict[str, dict[str, int]] = defaultdict(lambda: {"requests": 0, "cached": 0})
         if session is None:
             Path(cache_name).parent.mkdir(parents=True, exist_ok=True)
@@ -87,11 +91,16 @@ class HttpClient:
     def _wait(self, seconds: float) -> None:
         self._sleep(min(seconds, config.MAX_WAIT))
 
+    def _stamp(self, response: requests.Response) -> None:
+        created = getattr(response, "created_at", None) or datetime.now(UTC)
+        self.last_fetched_at = created.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     def get_json(self, url: str, params: dict[str, Any] | None = None) -> Any:
         host = urlparse(url).netloc
         cached = self.session.get(url, params=params, only_if_cached=True, timeout=60)
         if getattr(cached, "from_cache", False) and cached.status_code == 200:
             self.stats[host]["cached"] += 1
+            self._stamp(cached)
             return cached.json()
         if self.offline:
             raise OfflineCacheMiss(f"offline mode and not cached: {url} {params}")
@@ -103,11 +112,13 @@ class HttpClient:
             self._last_request = self._clock()
             if getattr(response, "from_cache", False):
                 self.stats[host]["cached"] += 1
+                self._stamp(response)
                 return response.json()
             self.stats[host]["requests"] += 1
             last_status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After"))
             if response.status_code == 200 and not _is_maxlag(response.text):
+                self._stamp(response)
                 return response.json()
             if response.status_code == 200 or response.status_code in (429, 500, 502, 503, 504):
                 delay = retry_after if retry_after is not None else self.backoff_base * 2**attempt
