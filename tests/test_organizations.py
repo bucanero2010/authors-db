@@ -85,3 +85,16 @@ def test_record_of_an_organization_has_its_entity_type():
     record = extract_author(cands[0].entity, lambda q: None)
     assert record.fields["entity_type"] == "organization"
     assert config.ORGANIZATION == "Q43229"
+
+
+def test_notable_works_prefer_rank_drop_deprecated_and_cap_at_five():
+    from authors_db.extract import notable_work_ids
+
+    def claim(qid, rank="normal"):
+        return {**snak(qid), "rank": rank}
+
+    claims = [claim("Q1"), claim("Q2", "deprecated"), claim("Q3", "preferred")]
+    claims += [claim(f"Q{n}") for n in range(10, 17)] + [claim("Q1")]
+    ids = notable_work_ids({"claims": {"P800": claims}})
+    assert ids[0] == "Q3" and "Q2" not in ids and ids.count("Q1") == 1
+    assert len(ids) == config.MAX_NOTABLE_WORKS == 5

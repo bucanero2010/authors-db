@@ -11,7 +11,7 @@ from collections import Counter
 from authors_db import chain, config, export, seed, store
 from authors_db import overrides as ov
 from authors_db.candidates.wikidata import WikidataGenerator
-from authors_db.extract import collect_label_ids
+from authors_db.extract import collect_label_ids, notable_work_ids
 from authors_db.http import HttpClient
 
 log = logging.getLogger("authors_db")
@@ -49,7 +49,14 @@ def run(offline: bool = False, limit: int | None = None) -> dict:
     targets = store.enrichment_targets(resolutions)
     label_ids = [q for cand, _ in targets.values() for q in collect_label_ids(cand.entity)]
     labels = generator.fetch_labels(label_ids)
-    records = store.build_records(resolutions, labels.get)
+    work_ids = [
+        work
+        for cand, confirmed in targets.values()
+        if confirmed
+        for work in notable_work_ids(cand.entity)
+    ]
+    titles = generator.fetch_titles(work_ids)
+    records = store.build_records(resolutions, labels.get, titles.get)
 
     previous = store.Store.snapshot(config.DB_PATH) if not limit else {}
     db = store.Store()

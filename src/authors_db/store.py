@@ -48,13 +48,18 @@ def enrichment_targets(resolutions: Iterable[Resolution]) -> dict[str, tuple[obj
 
 
 def build_records(
-    resolutions: list[Resolution], label_of: Callable[[str], str | None]
+    resolutions: list[Resolution],
+    label_of: Callable[[str], str | None],
+    titles_of: Callable | None = None,
 ) -> dict[str, tuple[AuthorRecord, bool]]:
     records = {}
     for author_id, (cand, confirmed) in enrichment_targets(resolutions).items():
         if cand.source != "wikidata":
             continue
-        records[author_id] = (extract_author(cand.entity, label_of), confirmed)
+        record = extract_author(cand.entity, label_of, titles_of if confirmed else None)
+        if not confirmed:
+            record.works = []
+        records[author_id] = (record, confirmed)
     return records
 
 
@@ -75,7 +80,8 @@ class Store:
             for view in ("v_seed_enriched", "v_review_queue"):
                 self.conn.execute(f"DROP VIEW IF EXISTS {view}")
             for table in (
-                "resolution_candidates", "resolutions", "author_facts", "author_pseudonyms",
+                "resolution_candidates", "resolutions", "author_notable_works", "author_facts",
+                "author_pseudonyms",
                 "author_languages", "author_citizenships", "authors", "seed_names",
             ):  # fmt: skip
                 self.conn.execute(f"DROP TABLE IF EXISTS {table}")
@@ -97,6 +103,7 @@ class Store:
             for table in (
                 "resolution_candidates",
                 "resolutions",
+                "author_notable_works",
                 "author_facts",
                 "author_pseudonyms",
                 "author_languages",
@@ -137,6 +144,10 @@ class Store:
             conn.executemany(
                 "INSERT INTO author_pseudonyms VALUES (?, ?)",
                 [(author_id, p) for p in dict.fromkeys(record.pseudonyms)],
+            )
+            conn.executemany(
+                "INSERT INTO author_notable_works VALUES (?, ?, ?, ?, ?)",
+                [(author_id, rank, q, es, en) for rank, (q, es, en) in enumerate(record.works, 1)],
             )
             conn.executemany(
                 "INSERT OR IGNORE INTO author_facts VALUES (?, ?, ?, ?, ?, ?, ?, ?)",

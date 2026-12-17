@@ -103,6 +103,15 @@ CREATE TABLE IF NOT EXISTS author_pseudonyms (      -- P742
     PRIMARY KEY (author_id, pseudonym)
 );
 
+CREATE TABLE IF NOT EXISTS author_notable_works (   -- P800, confirmed authors only, at most 5
+    author_id TEXT NOT NULL REFERENCES authors (author_id),
+    rank      INTEGER NOT NULL,
+    work_qid  TEXT NOT NULL,
+    title_es  TEXT,
+    title_en  TEXT,
+    PRIMARY KEY (author_id, work_qid)
+);
+
 CREATE TABLE IF NOT EXISTS author_facts (
     author_id    TEXT NOT NULL REFERENCES authors (author_id),
     property     TEXT NOT NULL,

@@ -107,6 +107,7 @@ Cobertura automatica frente a corregida (por overrides):
 | citizenship | 97.7 % |
 | language | 99.5 % |
 | pseudonym | 26.5 % |
+| notable_work | 83.2 % |
 
 Limitacion conocida: la completitud de obras notables (P800) depende de Wikidata y no se corrige.
 
@@ -164,9 +165,9 @@ Ejemplos de conflictos de fecha (todos los valores no descartados):
 
 ## 9. Procedencia
 
-- `git_sha` de la ultima ejecucion: cb10c1e5a17fdd1300380d1193e4434cc2a382f6; version: 0.1.0.
+- `git_sha` de la ultima ejecucion: 45d6bec27390248ab3321e45f31f6b5039c4a960; version: 0.1.0.
 - `retrieved_at`: de 2026-12-17T12:12:41Z a 2026-12-17T16:42:28Z.
-- Peticiones frente a respuestas cacheadas (ultima ejecucion): {'www.wikidata.org': {'cached': 2691, 'requests': 0}}.
+- Peticiones frente a respuestas cacheadas (ultima ejecucion): {'www.wikidata.org': {'cached': 2724, 'requests': 0}}.
 - Ejecucion en frio (la de mas peticiones): {'www.wikidata.org': {'cached': 48, 'requests': 1891}}.
 
 ## 10. Cambios respecto a la ejecucion anterior

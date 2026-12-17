@@ -26,6 +26,7 @@
       "language": 0.9946,
       "name_en": 0.9802,
       "name_es": 0.9441,
+      "notable_work": 0.8324,
       "openlibrary_id": 0.9622,
       "pseudonym": 0.2649,
       "viaf": 1.0,
@@ -614,7 +615,7 @@
     "status": "evaluated"
   },
   "provenance": {
-    "git_sha": "cb10c1e5a17fdd1300380d1193e4434cc2a382f6",
+    "git_sha": "45d6bec27390248ab3321e45f31f6b5039c4a960",
     "http_cold_run": {
       "www.wikidata.org": {
         "cached": 48,
@@ -623,14 +624,14 @@
     },
     "http_last_run": {
       "www.wikidata.org": {
-        "cached": 2691,
+        "cached": 2724,
         "requests": 0
       }
     },
     "pipeline_version": "0.1.0",
     "retrieved_at_max": "2026-12-17T16:42:28Z",
     "retrieved_at_min": "2026-12-17T12:12:41Z",
-    "runs": 17
+    "runs": 20
   },
   "run_changes": {
     "by_transition": {

@@ -37,6 +37,7 @@ class AuthorRecord:
     languages: list[tuple[str, str | None]] = field(default_factory=list)
     pseudonyms: list[str] = field(default_factory=list)
     facts: list[dict] = field(default_factory=list)
+    works: list[tuple[str, str | None, str | None]] = field(default_factory=list)
 
 
 def parse_time(value: dict, rank: str = "normal") -> DateValue | None:
@@ -120,7 +121,25 @@ def collect_label_ids(entity: dict) -> list[str]:
     return ids
 
 
-def extract_author(entity: dict, label_of: Callable[[str], str | None]) -> AuthorRecord:
+def notable_work_ids(entity: dict) -> list[str]:
+    """P800 values, preferred rank first, deprecated dropped, at most MAX_NOTABLE_WORKS."""
+    claims = [
+        c for c in entity.get("claims", {}).get("P800", []) if c.get("rank") != "deprecated"
+    ]
+    claims.sort(key=lambda c: c.get("rank") != "preferred")  # stable: keeps Wikidata order
+    ids = []
+    for claim in claims:
+        value = claim.get("mainsnak", {}).get("datavalue", {}).get("value", {})
+        if isinstance(value, dict) and value.get("id") and value["id"] not in ids:
+            ids.append(value["id"])
+    return ids[: config.MAX_NOTABLE_WORKS]
+
+
+def extract_author(
+    entity: dict,
+    label_of: Callable[[str], str | None],
+    titles_of: Callable[[str], tuple[str | None, str | None] | None] | None = None,
+) -> AuthorRecord:
     qid = entity["id"]
     labels = entity.get("labels", {})
     descriptions = entity.get("descriptions", {})
@@ -197,4 +216,8 @@ def extract_author(entity: dict, label_of: Callable[[str], str | None]) -> Autho
         languages=pairs("P1412"),
         pseudonyms=_strings(entity, "P742"),
         facts=facts,
+        works=[
+            (q, *((titles_of(q) if titles_of else None) or (None, None)))
+            for q in notable_work_ids(entity)
+        ],
     )

@@ -275,6 +275,25 @@ class WikidataGenerator:
                         break
         return labels
 
+    def fetch_titles(self, ids: list[str]) -> dict[str, tuple[str | None, str | None]]:
+        """(es, en) labels of works; either may be missing."""
+        titles: dict[str, tuple[str | None, str | None]] = {}
+        unique = sorted(set(ids))
+        for start in range(0, len(unique), config.ENTITY_BATCH):
+            data = self._api(
+                action="wbgetentities",
+                ids="|".join(unique[start : start + config.ENTITY_BATCH]),
+                props="labels",
+                languages="es|en",
+            )
+            for key, entity in data.get("entities", {}).items():
+                found = entity.get("labels", {})
+                titles[key] = (
+                    found.get("es", {}).get("value"),
+                    found.get("en", {}).get("value"),
+                )
+        return titles
+
     def candidate_by_id(self, qid: str, name: str) -> base.Candidate | None:
         """Fetch one entity (used by overrides). None if missing or redirected elsewhere."""
         languages = config.SEARCH_LANGUAGES

@@ -151,6 +151,7 @@ MARGIN_RATIOS = {
 NOTORIETY_RATIO = 3  # a non-eligible T1 namesake with >= 3x sitelinks makes the row ambiguous
 YEAR_TOLERANCE = 1  # years of difference tolerated between seed hint and Wikidata
 MAX_STORED_INELIGIBLE = 3  # every eligible candidate is stored; ineligible ones are capped
+MAX_NOTABLE_WORKS = 5  # P800 values kept per confirmed author
 ENRICH_PER_AMBIGUOUS = 3  # best eligible candidates of an ambiguous row enriched (confirmed=0)
 PIPELINE_VERSION = "0.1.0"
 OVERRIDES_PATH = ROOT / "data" / "input" / "overrides.csv"

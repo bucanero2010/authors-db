@@ -72,7 +72,8 @@ Datos de `data/output/metrics.json` y `quality_report.md` (641 filas de personas
 - **Precisión** frente a la muestra de referencia: holdout (30 aleatorias, no usadas para ajustar
   reglas) 30/30, IC 95 % de Wilson 88,7 %–100 %. Casos difíciles (dev) 24/30 (62,7 %–90,5 %).
 - **Completitud** (555 autores confirmados): descripción 100 %, VIAF 100 %, nombre en inglés 98,0 %,
-  año de nacimiento 96,9 %, nombre en español 94,4 %, año de muerte 70,8 %.
+  año de nacimiento 96,9 %, nombre en español 94,4 %, año de muerte 70,8 %,
+  obras notables 83,2 %.
 - Las 2 filas no encontradas son nombres presumiblemente inventados (`docs/not_found_triage.md`).
 
 ## Limitaciones
@@ -85,7 +86,8 @@ Datos de `data/output/metrics.json` y `quality_report.md` (641 filas de personas
   los lista y no se corrigen.
 - Varias reglas usan listas cortas en `config.py` (marcadores, organizaciones conocidas, variantes de
   nombre de pila, ocupaciones): salen de esta semilla y deben revisarse periódicamente.
-- No hay tabla de obras notables ni otras fuentes.
+- Las obras notables (`P800`, máximo 5 por autor) dependen de Wikidata y solo cubren al 83 % de las
+  personas; no hay otras fuentes de datos.
 - Dos commits intermedios (4ae7d04 y 26cf203) se subieron con un test en rojo, corregido después.
 
 ## Escalado y actualización

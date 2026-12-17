@@ -194,4 +194,6 @@ que enlaza esos identificadores y se mantiene como única fuente. Ver `docs/not_
 - Los homónimos de una sola palabra siguen ambiguos por diseño (Dante, Machado...).
 - Una pista de búsqueda en un idioma no buscado se conserva si nadie más coincide; podría
   ascender a un homónimo erróneo cuando no exista ningún candidato exacto en es/en.
-- La tabla opcional de obras notables no se ha implementado (recorte de alcance).
+- Obras notables: `author_notable_works` guarda como máximo 5 valores de `P800` por autor
+  confirmado (rango preferido primero, sin los desaconsejados); es el primer recorte, sin
+  ordenar por relevancia propia.
