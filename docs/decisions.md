@@ -121,8 +121,17 @@ Cambios de reglas (commits 15-17) y overrides revisados (commit 18).
 - **Excepción de una palabra**: Voltaire, Petrarca, Eurípides, Safo (Sappho) y Heródoto se aceptan
   por margen T1 >= 10x (todos con ratio >= 12.9). El test de contrato comprueba el ratio mínimo
   por nivel en lugar de limitar el número de casos.
-- **Efecto colateral aceptado**: la búsqueda ampliada añade homónimos elegibles y deja ambiguos a
-  Thomas Mann (ratio 1.4) y Ma Jian (ratio 1.2); es más honesto que antes.
+- **Thomas Mann y Ma Jian (corregido)**: en la primera versión de esta iteración pasaron a
+  ambiguos, y se explicó por error como un efecto de "más homónimos elegibles". La causa real era
+  una pista de búsqueda espuria: `wbsearchentities` devuelve a Thomas Hardy (Q132805) con
+  `match.language="hif"` (hindi de Fiyi), tipo label y texto "Thomas Mann"; el generador usaba esa
+  pista sin mirar el idioma y ascendía a Hardy a T1, con ratio Mann/Hardy 1,4 < 2x (Ma Jian
+  igual frente a Muhammad Ma Jian, Q2474573). Arreglo: una pista de un idioma no buscado
+  (distinto de es, en, el del alfabeto y `mul`) se ignora si otro candidato elegible ya coincide
+  exactamente por los idiomas buscados; si no hay otro, se conserva (Ernesto Che Guevara solo es
+  etiqueta en `jv`, S. Y. Agnon solo es alias en `hr`; una regla más estricta los perdía).
+  Ahora ambos se resuelven por `unique_label`. Esta es una desviación de la regla literal
+  "ignorar idiomas no buscados", justificada por esos dos casos reales.
 - **Overrides (5, todos no redundantes, con `reason` y `reviewed_at`)**: Fígaro -> Larra
   (Q298773), Sapphire -> Q461075, Rosalía -> Q464264, H. Bustos Domecq -> Q2632474 (las reglas
   elegían a Bioy Casares, Q298035, porque ambos solo tienen el alias) y Cide Hamete Benengeli ->
@@ -138,5 +147,6 @@ Cambios de reglas (commits 15-17) y overrides revisados (commit 18).
 - La muestra de referencia no está validada por una persona; no se publica precisión.
 - Los márgenes de notoriedad usan sitelinks como proxy y pueden fallar en autores poco enlazados.
 - Los homónimos de una sola palabra siguen ambiguos por diseño (Dante, Machado...).
-- Una consulta ampliada puede convertir en ambiguo un caso antes resuelto (Thomas Mann, Ma Jian).
+- Una pista de búsqueda en un idioma no buscado se conserva si nadie más coincide; podría
+  ascender a un homónimo erróneo cuando no exista ningún candidato exacto en es/en.
 - Triage de no encontrados, obras, CI y README quedan fuera de esta iteración.
