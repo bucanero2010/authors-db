@@ -63,12 +63,12 @@ def name_key(name: str) -> str:
 
 
 def _spread_initials(text: str) -> str:
-    """"J.R.R. Tolkien" -> "J. R. R. Tolkien"."""
+    """ "J.R.R. Tolkien" -> "J. R. R. Tolkien"."""
     return clean_text(_INITIAL_RE.sub(r"\1. ", text))
 
 
 def _invert_comma(text: str) -> str:
-    """"Surname, Given" -> "Given Surname" (only when there is exactly one comma)."""
+    """ "Surname, Given" -> "Given Surname" (only when there is exactly one comma)."""
     if text.count(",") != 1:
         return text
     surname, given = (part.strip() for part in text.split(","))

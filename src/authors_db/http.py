@@ -64,9 +64,7 @@ class HttpClient:
         self._sleep = sleep
         self._clock = clock
         self._last_request: float | None = None
-        self.stats: dict[str, dict[str, int]] = defaultdict(
-            lambda: {"requests": 0, "cached": 0}
-        )
+        self.stats: dict[str, dict[str, int]] = defaultdict(lambda: {"requests": 0, "cached": 0})
         if session is None:
             Path(cache_name).parent.mkdir(parents=True, exist_ok=True)
             session = requests_cache.CachedSession(

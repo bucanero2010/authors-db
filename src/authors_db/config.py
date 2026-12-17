@@ -66,3 +66,63 @@ MAX_RETRIES = 6
 BACKOFF_BASE = 2.0  # seconds, doubled on every retry when no Retry-After is given
 MAX_WAIT = 120.0  # cap for any single wait
 MAXLAG = 5  # sent to the MediaWiki API so it can ask us to back off
+
+# Wikidata
+WIKIDATA_API = "https://www.wikidata.org/w/api.php"
+SEARCH_LANGUAGES = ("es", "en")
+SEARCH_LIMIT = 10
+ENTITY_BATCH = 50
+# Extra search/label language chosen from the script of the seed name.
+SCRIPT_LANGUAGES = {
+    "CYRILLIC": "ru",
+    "GREEK": "el",
+    "ARABIC": "ar",
+    "HEBREW": "he",
+    "CJK": "zh",
+    "HIRAGANA": "ja",
+    "KATAKANA": "ja",
+    "HANGUL": "ko",
+}
+FUZZY_THRESHOLD = 90  # rapidfuzz token_set_ratio, tier T3
+
+# Entity types accepted as "author". Verified against Wikidata labels on 2026-12-17.
+HUMAN = "Q5"  # human
+PSEUDONYM_TYPES = {
+    "Q61002": "pseudonym",
+    "Q127843": "literary pseudonym",
+    "Q16017119": "collective pseudonym",
+    "Q19913602": "house name",  # e.g. Ellery Queen, Carolyn Keene, Franklin W. Dixon
+    "Q1136342": "heteronym",  # e.g. Alvaro de Campos
+}
+ELIGIBLE_TYPES = frozenset({HUMAN, *PSEUDONYM_TYPES})
+
+# Writing-related occupations (P106). A human needs at least one of them.
+# Verified against Wikidata labels on 2026-12-17.
+WRITING_OCCUPATIONS = {
+    "Q36180": "writer",
+    "Q6625963": "novelist",
+    "Q49757": "poet",
+    "Q214917": "playwright",
+    "Q482980": "author",
+    "Q11774202": "essayist",
+    "Q4964182": "philosopher",
+    "Q1930187": "journalist",
+    "Q201788": "historian",
+    "Q333634": "translator",
+    "Q28389": "screenwriter",
+    "Q18844224": "science fiction writer",
+    "Q4853732": "children's writer",
+    "Q15949613": "short story writer",
+    "Q10297252": "crime fiction writer",
+    "Q4263842": "literary critic",
+    "Q15980158": "non-fiction writer",
+    "Q12144794": "prose writer",
+    "Q11774156": "memoirist",
+    "Q1086863": "columnist",
+}
+
+# Properties kept from each Wikidata entity (the rest of the claims are dropped).
+KEPT_PROPERTIES = (
+    "P31", "P106", "P21", "P569", "P570", "P27", "P1412", "P742",
+    "P214", "P213", "P648", "P950", "P800",
+)  # fmt: skip

@@ -71,9 +71,10 @@ def test_honorifics_and_suffixes():
     assert seed.parse_name(0, "Henry James Sr.").name_key == "henry james sr"
     assert seed.parse_name(0, "Henry James Sr.").name_key != seed.name_key("Henry James")
     assert seed.parse_name(0, "Dr. Seuss").name_key == "dr seuss"
-    assert seed.parse_name(0, "Alexandre Dumas fils").name_key != seed.parse_name(
-        0, "Alexandre Dumas"
-    ).name_key
+    assert (
+        seed.parse_name(0, "Alexandre Dumas fils").name_key
+        != seed.parse_name(0, "Alexandre Dumas").name_key
+    )
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,265 @@
+"""Wikidata candidate generator: search, fetch, eligibility and match tier."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from typing import Any
+
+from rapidfuzz import fuzz
+
+from authors_db import config
+from authors_db.candidates import base
+from authors_db.seed import name_key
+
+_YEAR_RE = re.compile(r"^([+-])(\d+)-")
+
+
+class _Http:  # structural type, only for documentation
+    def get_json(self, url: str, params: dict[str, Any] | None = None) -> Any: ...
+
+
+def script_language(name: str) -> str | None:
+    """Language code for the first non-Latin script found in the name, if any."""
+    for char in name:
+        if char.isalpha():
+            prefix = unicodedata.name(char, "").split(" ")[0]
+            if prefix in config.SCRIPT_LANGUAGES:
+                return config.SCRIPT_LANGUAGES[prefix]
+    return None
+
+
+def claim_values(entity: dict, prop: str) -> list[dict]:
+    """Claims of a property, deprecated ones dropped, preferred first (stable otherwise)."""
+    claims = [c for c in entity.get("claims", {}).get(prop, []) if c.get("rank") != "deprecated"]
+    return sorted(claims, key=lambda c: c.get("rank") != "preferred")
+
+
+def item_ids(entity: dict, prop: str) -> tuple[str, ...]:
+    out = []
+    for claim in claim_values(entity, prop):
+        snak = claim.get("mainsnak", {})
+        if snak.get("snaktype") == "value":
+            out.append(snak["datavalue"]["value"]["id"])
+    return tuple(out)
+
+
+def year_of(entity: dict, prop: str) -> int | None:
+    """Year of the best birth/death claim (negative for BCE); None if unknown."""
+    for claim in claim_values(entity, prop):
+        snak = claim.get("mainsnak", {})
+        if snak.get("snaktype") != "value":
+            continue
+        match = _YEAR_RE.match(snak["datavalue"]["value"]["time"])
+        if match:
+            year = int(match.group(2))
+            return -year if match.group(1) == "-" else year
+    return None
+
+
+def eligibility(entity: dict) -> tuple[bool, str | None]:
+    types = set(item_ids(entity, "P31"))
+    if not types & config.ELIGIBLE_TYPES:
+        return False, base.REJECT_TYPE
+    if config.HUMAN in types and not set(item_ids(entity, "P106")) & set(
+        config.WRITING_OCCUPATIONS
+    ):
+        return False, base.REJECT_OCCUPATION
+    return True, None
+
+
+def match_tier(query_key: str, labels: list[str], aliases: list[str]) -> tuple[str | None, float]:
+    """Return (tier, score) comparing the normalized query with labels and aliases."""
+    label_keys = {name_key(x) for x in labels}
+    alias_keys = {name_key(x) for x in aliases}
+    if query_key in label_keys:
+        return base.T1_LABEL, 100.0
+    if query_key in alias_keys:
+        return base.T2_ALIAS, 100.0
+    query_tokens = set(query_key.split())
+    best = max(
+        (
+            fuzz.token_set_ratio(query_key, key)
+            for key in label_keys | alias_keys
+            # token_set_ratio is 100 whenever one side's tokens contain the other's. A shorter
+            # alias contained in the query ("Cela" for "Cela Conde") does not identify it.
+            if key and not set(key.split()) < query_tokens
+        ),
+        default=0.0,
+    )
+    if best >= config.FUZZY_THRESHOLD:
+        return base.T3_FUZZY, float(best)
+    return None, float(best)
+
+
+def search_tier(query_key: str, hit: dict) -> str | None:
+    """Tier implied by a wbsearchentities hit whose matched text equals the query exactly.
+
+    The API matches terms in any language, so this catches labels and aliases in languages
+    we do not download (e.g. "Mary Wollstonecraft Godwin" is an alias of Mary Shelley).
+    """
+    match = hit.get("match", {})
+    if (
+        match.get("type") in (base.T1_LABEL, base.T2_ALIAS)
+        and name_key(match.get("text", "")) == query_key
+    ):
+        return match["type"]
+    return None
+
+
+def _better(a: str | None, b: str | None) -> str | None:
+    options = [t for t in (a, b) if t]
+    return min(options, key=lambda t: base.TIER_ORDER[t]) if options else None
+
+
+_DROPPED_CLAIM_KEYS = {"references", "qualifiers", "qualifiers-order"}
+
+
+def _slim(entity: dict) -> dict:
+    """Keep only the claims we use, without references and qualifiers."""
+    claims = {
+        prop: [{k: v for k, v in claim.items() if k not in _DROPPED_CLAIM_KEYS} for claim in values]
+        for prop, values in entity.get("claims", {}).items()
+        if prop in config.KEPT_PROPERTIES
+    }
+    return {**{k: v for k, v in entity.items() if k != "claims"}, "claims": claims}
+
+
+class WikidataGenerator:
+    source = "wikidata"
+
+    def __init__(self, http: _Http) -> None:
+        self.http = http
+
+    # -- API calls ---------------------------------------------------------------------
+    def _api(self, **params: Any) -> Any:
+        return self.http.get_json(
+            config.WIKIDATA_API, {**params, "format": "json", "maxlag": config.MAXLAG}
+        )
+
+    def _search(self, name: str, language: str) -> list[dict]:
+        data = self._api(
+            action="wbsearchentities",
+            search=name,
+            language=language,
+            uselang=language,
+            type="item",
+            limit=config.SEARCH_LIMIT,
+        )
+        return data.get("search", [])
+
+    def _fallback_search(self, name: str) -> list[str]:
+        types = "|".join(f"P31={q}" for q in sorted(config.ELIGIBLE_TYPES))
+        data = self._api(
+            action="query",
+            list="search",
+            srsearch=f"{name} haswbstatement:{types}",
+            srnamespace=0,
+            srlimit=config.SEARCH_LIMIT,
+        )
+        return [hit["title"] for hit in data.get("query", {}).get("search", [])]
+
+    def fetch_entities(self, ids: list[str], languages: tuple[str, ...]) -> dict[str, dict]:
+        """wbgetentities in batches; returns {resolved id: slim entity} (redirects followed)."""
+        entities: dict[str, dict] = {}
+        for start in range(0, len(ids), config.ENTITY_BATCH):
+            batch = ids[start : start + config.ENTITY_BATCH]
+            data = self._api(
+                action="wbgetentities",
+                ids="|".join(batch),
+                props="info|labels|aliases|descriptions|sitelinks|claims",
+                languages="|".join(languages),
+            )
+            for key, entity in data.get("entities", {}).items():
+                if "missing" in entity:
+                    continue
+                entities[entity.get("id", key)] = _slim(entity)
+        return entities
+
+    # -- candidate building ------------------------------------------------------------
+    def _build(
+        self,
+        query_key: str,
+        entity: dict,
+        rank: int,
+        languages: tuple[str, ...],
+        hinted_tier: str | None,
+    ) -> base.Candidate:
+        labels = [entity.get("labels", {}).get(lang, {}).get("value") for lang in languages]
+        labels = [x for x in labels if x]
+        aliases = [
+            a["value"] for lang in languages for a in entity.get("aliases", {}).get(lang, [])
+        ]
+        tier, score = match_tier(query_key, labels, aliases)
+        if hinted_tier and _better(tier, hinted_tier) != tier:
+            tier, score = hinted_tier, 100.0
+        eligible, reason = eligibility(entity)
+        description = next(
+            (
+                entity["descriptions"][lang]["value"]
+                for lang in languages
+                if lang in entity.get("descriptions", {})
+            ),
+            None,
+        )
+        return base.Candidate(
+            source=self.source,
+            external_id=entity["id"],
+            label=labels[0] if labels else None,
+            description=description,
+            sitelinks=len(entity.get("sitelinks", {})),
+            search_rank=rank,
+            match_type=tier,
+            score=score,
+            eligible=eligible,
+            reject_reason=reason,
+            birth_year=year_of(entity, "P569"),
+            death_year=year_of(entity, "P570"),
+            instance_of=item_ids(entity, "P31"),
+            occupations=item_ids(entity, "P106"),
+            revision=entity.get("lastrevid"),
+            entity=entity,
+        )
+
+    def candidates(self, name: str) -> list[base.Candidate]:
+        extra = script_language(name)
+        search_languages = (*config.SEARCH_LANGUAGES, *([extra] if extra else []))
+        query_key = name_key(name)
+
+        ordered: list[str] = []
+        hints: dict[str, str | None] = {}
+        for language in search_languages:
+            for hit in self._search(name, language):
+                if hit["id"] not in ordered:
+                    ordered.append(hit["id"])
+                hints[hit["id"]] = _better(hints.get(hit["id"]), search_tier(query_key, hit))
+        entities = self.fetch_entities(ordered, search_languages) if ordered else {}
+        built = self._rank(query_key, entities, ordered, search_languages, hints)
+
+        if not any(c.eligible for c in built):
+            extra_ids = [q for q in self._fallback_search(name) if q not in ordered]
+            if extra_ids:
+                more = self.fetch_entities(extra_ids, search_languages)
+                built += self._rank(
+                    query_key, more, extra_ids, search_languages, {}, offset=len(built)
+                )
+        return built
+
+    def _rank(
+        self,
+        query_key: str,
+        entities: dict[str, dict],
+        ordered: list[str],
+        languages: tuple[str, ...],
+        hints: dict[str, str | None],
+        offset: int = 0,
+    ) -> list[base.Candidate]:
+        out = []
+        seen: set[str] = set()
+        for position, qid in enumerate(ordered, start=1):
+            entity = entities.get(qid)
+            if entity is None or entity["id"] in seen:
+                continue
+            seen.add(entity["id"])
+            out.append(self._build(query_key, entity, offset + position, languages, hints.get(qid)))
+        return out
