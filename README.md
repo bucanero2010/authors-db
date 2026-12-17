@@ -51,7 +51,8 @@ nacionalidades, lenguas y seudónimos, `author_facts` (fechas con precisión) y 
 | Emparejamiento | Etiqueta exacta > alias > difuso, con margen de notoriedad (2x, 5x, 10x) | Evita elegir un homónimo famoso sin evidencia |
 | Ambiguos | No se adivina; se guardan todos los candidatos | Auditable y revisable por una persona |
 | Seudónimos | Individuales resuelven a la persona real; colectivos tienen entidad propia | Coherencia con Wikidata |
-| No autores | Marcadores y organizaciones son `not_an_author` | No se envían a la búsqueda |
+| No autores | Los marcadores (Anónimo, VV.AA.) son `not_an_author` | No se envían a la búsqueda |
+| Autores corporativos | Las organizaciones (RAE, Lonely Planet) tienen su fila con `entity_type = organization` | Aparecen como autor en un catálogo; se detectan por tipo en Wikidata |
 | Correcciones | `overrides.csv` mínimo (5 filas), con motivo y fecha | Trazable |
 | Almacenamiento | SQLite más CSV/JSONL | Sin servidor; reproducible |
 | Ejecución | Determinista, idempotente, con caché | Mismas entradas, mismas salidas |
@@ -82,7 +83,8 @@ Datos de `data/output/metrics.json` y `quality_report.md` (641 filas de personas
 - El margen se mide con *sitelinks* (fama, no intención) y puede fallar con autores poco enlazados.
 - Wikidata cambia: hay 22 autores con fechas de nacimiento en conflicto y 16 de muerte; el informe
   los lista y no se corrigen.
-- Las clases de entrada (marcadores, organizaciones) salen de listas cortas en `config.py`.
+- Varias reglas usan listas cortas en `config.py` (marcadores, organizaciones conocidas, variantes de
+  nombre de pila, ocupaciones): salen de esta semilla y deben revisarse periódicamente.
 - No hay tabla de obras notables ni otras fuentes.
 - Dos commits intermedios (4ae7d04 y 26cf203) se subieron con un test en rojo, corregido después.
 
@@ -90,8 +92,9 @@ Datos de `data/output/metrics.json` y `quality_report.md` (641 filas de personas
 
 La API limita a 1 petición por segundo: 100.000 nombres serían unos 3 días. Camino propuesto:
 deduplicar por nombre, ejecutar de forma incremental, cargar un volcado filtrado de Wikidata en un
-índice local (el generador de candidatos es intercambiable) y refrescar por revisión. Los
-overrides seguirían como cola revisada. Ver `docs/decisions.md`.
+índice local (el generador de candidatos es intercambiable) y refrescar por revisión. Cada
+ciclo incluye una revisión periódica de las listas fijas y de los overrides a partir del informe
+(rechazados por tipo u ocupación, ambiguos y no encontrados). Ver `docs/decisions.md`.
 
 ## Licencias
 

@@ -142,6 +142,18 @@ Cambios de reglas (commits 15-17) y overrides revisados (commit 18).
 - **Informe**: las cifras automáticas se calculan con `rules_status` (estado previo a los
   overrides); corregido: cobertura 97.2 %, ambiguos 2.3 %, no encontrados 0.3 %.
 
+## Autores corporativos
+
+Decisión del autor del proyecto: una organización que figura como autor (Real Academia Española,
+Lonely Planet) tiene su fila en `authors`, con `entity_type = organization` y sin campos de persona
+(género, fechas). `chain._resolve_organization` usa `WikidataGenerator.organization_candidates`: busca
+por nombre y acepta una entidad cuando sus tipos `P31` llegan a *organización* (`Q43229`) por
+`P279` (hasta 6 niveles), con etiqueta o alias exactos y el mismo margen de notoriedad. Si Wikidata
+no tiene una organización que coincida, la fila queda `not_an_author`. El reconocimiento de la clase
+`organization` sigue saliendo de una lista corta (`ORGANIZATION_KEYS`); lo que se resuelve desde
+Wikidata es el registro, no la clasificación. La completitud del informe se calcula solo para
+personas.
+
 ## Escalado y actualización
 
 Estado actual: peticiones a la API pública de Wikidata (<= 1 por segundo) con caché local. En frío,
@@ -160,6 +172,15 @@ Camino propuesto, de menor a mayor cambio (no implementado):
    evaluación contra la muestra de referencia.
 4. **Actualización periódica**: volcado semanal más consulta de cambios recientes entre volcados;
    los overrides siguen como cola revisada por una persona.
+5. **Revisión periódica de las listas fijas** (por ejemplo, mensual, o al cargar un lote nuevo).
+   Las listas de `config.py` son conocimiento manual y se quedan cortas con datos nuevos:
+   `PLACEHOLDER_KEYS`, `ORGANIZATION_KEYS`, `ROLE_WORDS`, `GIVEN_NAME_EXONYMS`, honoríficos,
+   separadores de multiautor, ocupaciones y tipos elegibles, y `overrides.csv`. Procedimiento:
+   a partir del informe, revisar las filas `not_an_author` y `not_found`, los candidatos rechazados
+   por tipo u ocupación y los ambiguos; proponer términos nuevos con ejemplos; añadirlos con su
+   motivo y fecha; repetir la ejecución y la evaluación contra la muestra de referencia, y revisar
+   los overrides obsoletos que el informe ya señala. Las clases de entrada que se puedan inferir de
+   Wikidata (como las organizaciones) deben pasar de lista a regla.
 
 Decisión del autor: no se añade otra fuente de datos (Open Library, VIAF, BNE); Wikidata es el nodo
 que enlaza esos identificadores y se mantiene como única fuente. Ver `docs/not_found_triage.md`.

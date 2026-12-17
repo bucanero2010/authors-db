@@ -14,9 +14,10 @@ elegibilidad, y siguen el patrón de nombre compuesto con dos apellidos que no c
 autor conocido. No se ha comprobado en otras fuentes (ver más abajo), así que "inventado" es una
 conclusión razonable, no una verificación.
 
-Las filas `not_an_author` (9) no son omisiones: cinco marcadores (Anónimo, Desconocido, VV.AA.,
-Anonymous, Various Authors), dos organizaciones (Real Academia Española, Lonely Planet), una fila
-vacía y Cide Hamete Benengeli (override, personaje ficticio).
+Las filas `not_an_author` (7) no son omisiones: cinco marcadores (Anónimo, Desconocido, VV.AA.,
+Anonymous, Various Authors), una fila vacía y Cide Hamete Benengeli (override, personaje ficticio).
+Las dos organizaciones de la semilla (Real Academia Española, Lonely Planet) se resuelven como
+autores corporativos y tienen su fila en `authors` (ver `docs/decisions.md`).
 
 ## Puerta de decisión de Open Library
 
