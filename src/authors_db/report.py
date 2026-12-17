@@ -126,14 +126,14 @@ def candidates(conn) -> dict:
         conn,
         "SELECT COUNT(*) FROM (SELECT r.seed_id, r.part_no FROM resolutions r JOIN"
         " resolution_candidates c ON c.seed_id = r.seed_id AND c.part_no = r.part_no"
-        " WHERE r.status = 'ambiguous' GROUP BY 1, 2 HAVING SUM(c.eligible) >= 2)",
+        " WHERE r.status = 'ambiguous' GROUP BY 1, 2 HAVING COUNT(*) >= 2 AND SUM(c.eligible) >= 1 AND SUM(c.is_selected) = 0)",
     )
     return {
         "total_rows": total,
         "mean_per_resolution": round(total / rows, 2) if rows else 0.0,
         "mean_per_ambiguous": round(amb_cands / amb, 2) if amb else 0.0,
-        "ambiguous_with_two_eligible": amb_ok,
-        "ambiguous_with_two_eligible_pct": _pct(amb_ok, amb) if amb else 1.0,
+        "ambiguous_valid": amb_ok,
+        "ambiguous_valid_pct": _pct(amb_ok, amb) if amb else 1.0,
         "rejected_by_reason": {
             (r[0] or "none"): r[1]
             for r in conn.execute(
@@ -329,8 +329,8 @@ def thresholds(m: dict) -> list[dict]:
          cov["coverage_wikidata_only"] >= t["wikidata_coverage_min"]),
         ("Ambiguos <= 5 %", cov["ambiguous_pct"], cov["ambiguous_pct"] <= t["ambiguous_max"]),
         ("No encontrados <= 3 %", cov["not_found_pct"], cov["not_found_pct"] <= t["not_found_max"]),
-        ("100 % de ambiguos con >= 2 candidatos elegibles",
-         cand["ambiguous_with_two_eligible_pct"], cand["ambiguous_with_two_eligible_pct"] == 1.0),
+        ("100 % de ambiguos con >= 2 candidatos, >= 1 elegible y ninguno seleccionado",
+         cand["ambiguous_valid_pct"], cand["ambiguous_valid_pct"] == 1.0),
         ("0 coincidencias automaticas con no elegibles",
          cand["automatic_matches_with_non_eligible"],
          cand["automatic_matches_with_non_eligible"] == 0),
@@ -416,7 +416,7 @@ def render(m: dict) -> str:
     lines += ["## 3. Candidatos", "",
               f"- Filas en `resolution_candidates`: {k['total_rows']}; media por resolucion: "
               f"{k['mean_per_resolution']}; media por ambiguo: {k['mean_per_ambiguous']}.",
-              f"- Ambiguos con al menos 2 candidatos elegibles: {_p(k['ambiguous_with_two_eligible_pct'])}.",
+              f"- Ambiguos con al menos 2 candidatos, 1 elegible y ninguno seleccionado: {_p(k['ambiguous_valid_pct'])}.",
               f"- Candidatos no elegibles por motivo: {k['rejected_by_reason']}.",
               f"- Autores con `confirmed=1`: {k['authors_confirmed']}; con `confirmed=0`: "
               f"{k['authors_unconfirmed']}.", ""]  # fmt: skip

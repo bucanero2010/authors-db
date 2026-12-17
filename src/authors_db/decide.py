@@ -108,8 +108,6 @@ def decide(
             pool = consistent
 
     def ambiguous(reason: str, detail: str) -> Decision:
-        if len(eligible) < 2 and reason in (NOTABLE_INELIGIBLE_HOMONYM, YEAR_HINT_MISMATCH):
-            return Decision(NOT_FOUND, reason, detail=f"{detail}; only one eligible", **base)
         return Decision(AMBIGUOUS, reason, source=pool[0].source, detail=detail, **base)
 
     chosen = pool[0]

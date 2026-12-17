@@ -65,10 +65,12 @@ def test_non_eligible_notable_namesake_makes_ambiguous():
     assert d.status == MATCHED
 
 
-def test_single_eligible_with_notable_namesake_is_not_found_not_ambiguous():
+def test_single_eligible_with_notable_namesake_is_ambiguous():
     d = decide([cand("Q1", sitelinks=10), cand("Q2", sitelinks=300, eligible=False)])
-    assert d.status == NOT_FOUND
-    assert "only one eligible" in d.detail
+    assert (d.status, d.reason) == (AMBIGUOUS, "notable_ineligible_homonym")
+    assert d.selected is None
+    assert len(d.candidates) == 2
+    assert sum(c.eligible for c in d.candidates) == 1
 
 
 def test_seed_years_must_agree():
@@ -443,3 +445,13 @@ def test_dostoyevsky_one_word_alias_goes_to_review(wikidata):
     d = run(wikidata, "Dostoyevsky")
     assert (d.status, d.reason) == (AMBIGUOUS, "single_token_nonunique")
     assert "Q991" in {c.external_id for c in d.candidates}
+
+
+@pytest.mark.parametrize("name", ["Michael Jackson", "John Williams", "Sapphire"])
+def test_notable_ineligible_homonym_goes_to_review(wikidata, name):
+    d = run(wikidata, name)
+    assert (d.status, d.reason) == (AMBIGUOUS, "notable_ineligible_homonym")
+    assert d.selected is None
+    assert len(d.candidates) >= 2
+    assert any(c.eligible for c in d.candidates)
+    assert any(not c.eligible and c.match_type == "label" for c in d.candidates)

@@ -7,7 +7,7 @@ import pytest
 from authors_db import chain, export, seed
 from authors_db.store import Store, build_records
 
-NAMES = ["Tom Wolfe", "Thomas Wolfe", "Michael Jackson", "John Gardner", "Anónimo"]
+NAMES = ["Tom Wolfe", "Thomas Wolfe", "Michael Jackson", "John Gardner", "John Williams", "Anónimo"]
 
 
 @pytest.fixture
@@ -40,7 +40,7 @@ def test_review_queue_has_candidates_and_empty_choice(conn, tmp_path):
     export.export_all(conn, tmp_path)
     with open(tmp_path / "review_queue.csv", encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    assert {r["raw_name"] for r in rows} == {"Michael Jackson", "John Gardner"}
+    assert {r["raw_name"] for r in rows} == {"Michael Jackson", "John Gardner", "John Williams"}
     assert all(r["chosen_qid"] == "" for r in rows)
     by_qid = {r["qid"]: r for r in rows}
     assert by_qid["Q2831"]["eligible"] == "0"

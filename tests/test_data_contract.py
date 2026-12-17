@@ -64,14 +64,15 @@ def test_matched_has_exactly_one_selected_candidate_equal_to_author(conn):
     assert bad == []
 
 
-def test_ambiguous_has_no_selection_and_two_eligible_candidates(conn):
+def test_ambiguous_has_no_selection_two_candidates_and_an_eligible_one(conn):
     rows = conn.execute(
-        "SELECT r.seed_id, SUM(c.is_selected) AS sel, SUM(c.eligible) AS elig FROM resolutions r"
+        "SELECT r.seed_id, SUM(c.is_selected) AS sel, SUM(c.eligible) AS elig, COUNT(*) AS n"
+        " FROM resolutions r"
         " JOIN resolution_candidates c ON c.seed_id = r.seed_id AND c.part_no = r.part_no"
         " WHERE r.status = 'ambiguous' GROUP BY r.seed_id, r.part_no"
     ).fetchall()
     assert rows
-    assert all(r["sel"] == 0 and r["elig"] >= 2 for r in rows)
+    assert all(r["sel"] == 0 and r["elig"] >= 1 and r["n"] >= 2 for r in rows)
 
 
 def test_confirmed_iff_matched_and_unconfirmed_are_ambiguous_candidates(conn):

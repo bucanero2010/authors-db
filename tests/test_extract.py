@@ -200,13 +200,13 @@ def test_matched_has_one_selected_ambiguous_none(populated):
     )
 
 
-def test_ambiguous_has_two_eligible_candidates(populated):
+def test_ambiguous_has_two_candidates_and_an_eligible_one(populated):
     assert (
         q(
             populated,
             "SELECT r.seed_id FROM resolutions r JOIN resolution_candidates c ON"
             " c.seed_id = r.seed_id AND c.part_no = r.part_no WHERE r.status = 'ambiguous'"
-            " GROUP BY r.seed_id HAVING SUM(c.eligible) < 2",
+            " GROUP BY r.seed_id HAVING SUM(c.eligible) < 1 OR COUNT(*) < 2",
         )
         == []
     )

@@ -40,7 +40,7 @@ def test_sections_collected(conn, tmp_path):
     assert m["coverage"]["not_found"] == 1
     assert m["coverage"]["not_found_rows"][0]["raw_name"] == "Tomás Ibarrola Sáenz"
     assert m["candidates"]["automatic_matches_with_non_eligible"] == 0
-    assert m["candidates"]["ambiguous_with_two_eligible_pct"] == 1.0
+    assert m["candidates"]["ambiguous_valid_pct"] == 1.0
     assert m["precision"]["status"] == "pending"
     assert m["duplicates"]["author_groups"] == 1
     assert m["provenance"]["git_sha"] == "abc123"
