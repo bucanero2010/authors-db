@@ -195,15 +195,11 @@ def test_margin_ratio_by_match_type_and_word_count():
     # (tier, words) -> required ratio: T1 multi 2x, T2 5x, T1 single 10x, T2 single 5x
     for tier, single, required in (("label", False, 2), ("alias", False, 5),
                                    ("label", True, 10), ("alias", True, 5)):  # fmt: skip
-        ok = run_case(
-            tier, required, single, "label" if tier == "label" and not single else T3_FUZZY
-        )
+        ok = run_case(tier, required, single, "label" if tier == "label" else T3_FUZZY)
         assert ok.status == MATCHED and ok.reason == "notability_margin", (tier, single)
         assert ok.confidence == "medium"
         assert f"ratio={required:.1f}" in ok.detail
-        low = run_case(
-            tier, required - 0.5, single, "label" if tier == "label" and not single else T3_FUZZY
-        )
+        low = run_case(tier, required - 0.5, single, "label" if tier == "label" else T3_FUZZY)
         assert low.status == AMBIGUOUS, (tier, single)
 
 
@@ -476,11 +472,27 @@ def test_french_one_word_pen_names_stay_matched(wikidata, name, qid):
 
 
 @pytest.mark.parametrize("name", ["Voltaire", "Petrarca", "Eurípides", "Safo", "Heródoto"])
-def test_one_word_pen_names_matched_by_a_ten_fold_margin(wikidata, name):
+def test_one_word_pen_names_stay_matched(wikidata, name):
     d = run1(wikidata, name)
-    assert (d.status, d.reason, d.confidence) == (MATCHED, "notability_margin", "medium")
-    ratio = float(d.detail.split("ratio=")[1].split()[0])
-    assert ratio >= 10
+    assert d.status == MATCHED
+    assert d.reason in ("unique_label", "notability_margin")
+    if d.reason == "notability_margin":
+        assert d.confidence == "medium"
+        assert float(d.detail.split("ratio=")[1].split()[0]) >= 10
+
+
+def test_voltaire_needs_and_passes_the_ten_fold_margin(wikidata):
+    d = run1(wikidata, "Voltaire")
+    assert (d.reason, d.confidence) == ("notability_margin", "medium")
+    assert float(d.detail.split("ratio=")[1].split()[0]) >= 10
+
+
+@pytest.mark.parametrize("name", ["Plato", "Virgil", "Horace"])
+def test_fuzzy_rivals_do_not_block_a_unique_exact_label(name):
+    d = decide(
+        [cand("Q1", sitelinks=100), cand("Q2", tier=T3_FUZZY, sitelinks=99)], single_token=True
+    )
+    assert (d.status, d.reason) == (MATCHED, "unique_label")
 
 
 def test_santa_teresa_is_ambiguous_with_teresa_de_lisieux_listed(wikidata):

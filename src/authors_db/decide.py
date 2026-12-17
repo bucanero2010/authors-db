@@ -124,10 +124,11 @@ def decide(
         tier_name = T1_LABEL if best_tier == TIER_ORDER[T1_LABEL] else T2_ALIAS
         required = config.MARGIN_RATIOS[(tier_name, single_token)]
         everyone_else = [c for c in eligible if c is not chosen]
-        # Who the winner must beat: a multi-word exact label (T1) is an identification on its
-        # own and only competes with same-tier candidates; aliases and one-word names compete
-        # with every other eligible candidate, fuzzy ones included.
-        wide = single_token or tier_name == T2_ALIAS
+        # Who the winner must beat: an exact label (T1) is an identification on its own and
+        # only competes with other T1 candidates, so fuzzy rivals never count against it
+        # (exact precedence). An exact alias (T2) also has to beat every other eligible
+        # candidate, fuzzy ones included, because aliases are shared by namesakes and relatives.
+        wide = tier_name == T2_ALIAS
         rivals = everyone_else if wide else pool[1:]
         if not rivals:
             reason = UNIQUE_LABEL if tier_name == T1_LABEL else UNIQUE_ALIAS

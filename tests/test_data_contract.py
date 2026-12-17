@@ -285,16 +285,24 @@ def test_notability_margin_is_always_medium(conn):
     )
 
 
-def test_one_word_matches_are_unique_or_have_a_huge_margin(conn):
-    # Single-word names are accepted only as a unique T1/T2 (unique_*) or, for T1, with the
-    # documented 10x margin (e.g. Voltaire); never through any other path.
+def test_margin_matches_respect_the_per_tier_ratio(conn):
+    # Per-tier margins: T1 multi-word 2x, T2 alias 5x, T1 one-word label 10x (the documented
+    # exception for Voltaire, Petrarca, Euripides, Sappho, Herodotus). Nothing else is accepted.
     rows = conn.execute(
-        "SELECT s.raw_name, r.reason FROM resolutions r JOIN seed_names s ON s.seed_id ="
-        " r.seed_id WHERE r.status = 'matched' AND r.decided_by = 'rules'"
-        " AND instr(r.name, ' ') = 0 AND r.reason NOT IN ('unique_label', 'unique_alias')"
+        "SELECT name, match_type, reason_detail FROM resolutions WHERE status = 'matched'"
+        " AND decided_by = 'rules' AND reason = 'notability_margin'"
     ).fetchall()
-    assert {r["reason"] for r in rows} <= {"notability_margin"}
-    assert len(rows) <= 5
+    assert rows
+    for row in rows:
+        ratio = float(row["reason_detail"].split("ratio=")[1].split(" ")[0])
+        if row["match_type"] == "alias":
+            required = 5
+        elif " " in row["name"]:
+            required = 2
+        else:
+            required = 10
+        assert row["match_type"] in {"label", "alias"}, row["name"]
+        assert ratio >= required, (row["name"], ratio)
 
 
 def test_not_found_has_no_eligible_candidate(conn):
