@@ -1,0 +1,232 @@
+"""Contract tests over the versioned database in data/output (no network)."""
+
+import csv
+import json
+import sqlite3
+
+import pytest
+
+from authors_db import config
+
+DB = config.DB_PATH
+
+
+@pytest.fixture(scope="module")
+def conn():
+    if not DB.exists():
+        pytest.skip("data/output/authors.db not generated")
+    connection = sqlite3.connect(DB)
+    connection.row_factory = sqlite3.Row
+    yield connection
+    connection.close()
+
+
+def scalar(conn, sql, *args):
+    return conn.execute(sql, args).fetchone()[0]
+
+
+def resolve(conn, raw_name):
+    return conn.execute(
+        "SELECT r.status, r.confidence, r.source, a.qid FROM seed_names s JOIN resolutions r"
+        " ON r.seed_id = s.seed_id LEFT JOIN authors a ON a.author_id = r.author_id"
+        " WHERE s.raw_name = ? AND r.part_no = 0",
+        (raw_name,),
+    ).fetchone()
+
+
+def test_seed_is_fully_traced(conn):
+    assert scalar(conn, "SELECT COUNT(*) FROM seed_names") == 650
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM seed_names s WHERE NOT EXISTS"
+            " (SELECT 1 FROM resolutions r WHERE r.seed_id = s.seed_id)",
+        )
+        == 0
+    )
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM resolutions WHERE status NOT IN"
+            " ('matched','ambiguous','not_found','not_an_author')",
+        )
+        == 0
+    )
+
+
+def test_matched_has_exactly_one_selected_candidate_equal_to_author(conn):
+    bad = conn.execute(
+        "SELECT r.seed_id FROM resolutions r LEFT JOIN resolution_candidates c ON"
+        " c.seed_id = r.seed_id AND c.part_no = r.part_no AND c.is_selected = 1"
+        " WHERE r.status = 'matched' GROUP BY r.seed_id, r.part_no"
+        " HAVING COUNT(c.rank) <> 1 OR MAX('wd:' || c.qid) <> MAX(r.author_id)"
+    ).fetchall()
+    assert bad == []
+
+
+def test_ambiguous_has_no_selection_and_two_eligible_candidates(conn):
+    rows = conn.execute(
+        "SELECT r.seed_id, SUM(c.is_selected) AS sel, SUM(c.eligible) AS elig FROM resolutions r"
+        " JOIN resolution_candidates c ON c.seed_id = r.seed_id AND c.part_no = r.part_no"
+        " WHERE r.status = 'ambiguous' GROUP BY r.seed_id, r.part_no"
+    ).fetchall()
+    assert rows
+    assert all(r["sel"] == 0 and r["elig"] >= 2 for r in rows)
+
+
+def test_confirmed_iff_matched_and_unconfirmed_are_ambiguous_candidates(conn):
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM authors a WHERE a.confirmed <>"
+            " EXISTS (SELECT 1 FROM resolutions r WHERE r.author_id = a.author_id"
+            " AND r.status = 'matched')",
+        )
+        == 0
+    )
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM authors a WHERE a.confirmed = 0 AND NOT EXISTS"
+            " (SELECT 1 FROM resolution_candidates c JOIN resolutions r ON r.seed_id ="
+            " c.seed_id AND r.part_no = c.part_no WHERE c.qid = a.qid AND c.eligible = 1"
+            " AND r.status = 'ambiguous')",
+        )
+        == 0
+    )
+
+
+def test_non_eligible_candidates_are_not_authors(conn):
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM resolution_candidates c JOIN authors a ON a.qid = c.qid"
+            " WHERE c.eligible = 0",
+        )
+        == 0
+    )
+
+
+def test_no_automatic_match_with_non_eligible(conn):
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM resolutions r JOIN resolution_candidates c ON c.seed_id ="
+            " r.seed_id AND c.part_no = r.part_no AND c.is_selected = 1"
+            " WHERE r.status = 'matched' AND c.eligible = 0",
+        )
+        == 0
+    )
+
+
+def test_secondary_sources_are_low_and_ambiguous_are_wikidata(conn):
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM resolutions WHERE source IN ('openlibrary','viaf')"
+            " AND confidence <> 'low'",
+        )
+        == 0
+    )
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM resolutions WHERE status = 'ambiguous' AND source <> 'wikidata'",
+        )
+        == 0
+    )
+
+
+def test_works_table_limits_if_present(conn):
+    if not scalar(conn, "SELECT COUNT(*) FROM sqlite_master WHERE name = 'author_notable_works'"):
+        pytest.skip("optional works table not built")
+    assert (
+        scalar(
+            conn,
+            "SELECT MAX(n) FROM (SELECT COUNT(*) n FROM author_notable_works GROUP BY author_id)",
+        )
+        <= 5
+    )
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM author_notable_works w JOIN authors a"
+            " ON a.author_id = w.author_id WHERE a.confirmed = 0",
+        )
+        == 0
+    )
+
+
+def test_exports_contain_only_confirmed(conn):
+    confirmed = {r[0] for r in conn.execute("SELECT qid FROM authors WHERE confirmed = 1")}
+    with open(config.OUTPUT_DIR / "authors.csv", encoding="utf-8", newline="") as handle:
+        assert {row["qid"] for row in csv.DictReader(handle)} == confirmed
+    with open(config.OUTPUT_DIR / "authors.jsonl", encoding="utf-8") as handle:
+        assert {json.loads(line)["qid"] for line in handle} == confirmed
+
+
+def test_dates_are_consistent(conn):
+    assert (
+        scalar(conn, "SELECT COUNT(*) FROM authors WHERE confirmed = 1 AND death_year < birth_year")
+        == 0
+    )
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM authors WHERE confirmed = 1 AND death_year IS NOT NULL"
+            " AND birth_year IS NOT NULL AND death_year - birth_year > 110",
+        )
+        == 0
+    )
+
+
+@pytest.mark.parametrize(
+    ("raw", "qid"),
+    [
+        ("Ellis Bell", "Q80137"),
+        ("J. D. Robb", "Q231356"),
+        ("Фёдор Достоевский", "Q991"),
+        ("Fiódor Dostoievski", "Q991"),
+        ("Lucila Godoy Alcayaga", "Q80871"),
+        ("Encarnación Aragoneses", "Q5359012"),
+        ("Ellery Queen", "Q586362"),
+        ("Tom Wolfe", "Q216195"),
+        ("Thomas Wolfe", "Q314256"),
+    ],
+)
+def test_spot_checks_match(conn, raw, qid):
+    row = resolve(conn, raw)
+    assert (row["status"], row["qid"]) == ("matched", qid)
+
+
+def test_distinct_namesakes_stay_distinct(conn):
+    dumas = resolve(conn, "Alexandre Dumas")["qid"]
+    fils = resolve(conn, "Alexandre Dumas fils")["qid"]
+    cela = resolve(conn, "Camilo José Cela")["qid"]
+    conde = resolve(conn, "Camilo José Cela Conde")["qid"]
+    assert dumas != fils and cela != conde
+
+
+def test_michael_jackson_and_john_gardner_are_ambiguous(conn):
+    assert resolve(conn, "Michael Jackson")["status"] == "ambiguous"
+    singer = conn.execute(
+        "SELECT c.eligible FROM resolution_candidates c JOIN seed_names s ON s.seed_id = c.seed_id"
+        " WHERE s.raw_name = 'Michael Jackson' AND c.qid = 'Q2831'"
+    ).fetchone()
+    assert singer["eligible"] == 0
+    assert scalar(conn, "SELECT COUNT(*) FROM authors WHERE qid = 'Q2831'") == 0
+    assert scalar(conn, "SELECT confirmed FROM authors WHERE qid = 'Q167877'") == 0
+    for qid in ("Q1381985", "Q1383799"):
+        assert scalar(conn, "SELECT confirmed FROM authors WHERE qid = ?", qid) == 0
+    assert resolve(conn, "John Gardner")["status"] == "ambiguous"
+    assert resolve(conn, "Shelley")["status"] == "ambiguous"
+
+
+@pytest.mark.parametrize("raw", ["Anónimo", "VV.AA.", "Real Academia Española"])
+def test_not_an_author(conn, raw):
+    assert resolve(conn, raw)["status"] == "not_an_author"
+
+
+@pytest.mark.parametrize("raw", ["Tomás Ibarrola Sáenz", "Lucía Benavente Ortuño"])
+def test_invented_authors_not_found(conn, raw):
+    assert resolve(conn, raw)["status"] == "not_found"

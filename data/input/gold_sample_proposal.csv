@@ -1,0 +1,61 @@
+seed_id,raw_name,group,expected_qid_or_status,rationale
+120,Ellis Bell,hard,Q80137,pseudonym of Emily Bronte. Wikidata: Q80137 = Emily Brontë (English novelist and poet (1818–1848); 1818-1848; 131 sitelinks)
+70,J. D. Robb,hard,Q231356,pseudonym of Nora Roberts. Wikidata: Q231356 = Nora Roberts (American romance writer; 1950-None; 54 sitelinks)
+152,Фёдор Достоевский,hard,Q991,Cyrillic form of Dostoevsky. Wikidata: Q991 = Fyodor Dostoyevsky (Russian novelist and philosopher (1821–1881); 1821-1881; 258 sitelinks)
+290,Dostoyevsky,hard,Q991,transliteration variant. Wikidata: Q991 = Fyodor Dostoyevsky (Russian novelist and philosopher (1821–1881); 1821-1881; 258 sitelinks)
+12,Lucila Godoy Alcayaga,hard,Q80871,"real name of Gabriela Mistral. Wikidata: Q80871 = Gabriela Mistral (Chilean poet, diplomat and educator (1889–1957); 1889-1957; 126 sitelinks)"
+200,Encarnación Aragoneses,hard,Q5359012,real name of Elena Fortun. Wikidata: Q5359012 = Elena Fortún (Spanish writer (1886-1952); 1886-1952; 13 sitelinks)
+192,Ellery Queen,hard,Q586362,collective pseudonym with its own item. Wikidata: Q586362 = Ellery Queen (writer of detective fiction (joint pseudonym); None-None; 27 sitelinks)
+50,Tom Wolfe,hard,Q216195,not Thomas Wolfe. Wikidata: Q216195 = Tom Wolfe (American author and journalist (1930–2018); 1930-2018; 50 sitelinks)
+53,Thomas Wolfe,hard,Q314256,not Tom Wolfe. Wikidata: Q314256 = Thomas Wolfe (American writer; 1900-1938; 60 sitelinks)
+465,Alexandre Dumas fils,hard,Q169150,"the son, not the father. Wikidata: Q169150 = Alexandre Dumas fils (French writer and dramatist (1824–1895); 1824-1895; 107 sitelinks)"
+617,Camilo José Cela Conde,hard,Q8256275,not Camilo Jose Cela. Wikidata: Q8256275 = Camilo José Cela Conde (Spanish writer; 1946-None; 4 sitelinks)
+17,Camilo José Cela,hard,Q132589,not Cela Conde. Wikidata: Q132589 = Camilo José Cela (Spanish writer (1916–2002); 1916-2002; 98 sitelinks)
+326,Henry James Sr.,hard,Q2694988,"exact label 'Henry James, Sr.', distinct from the novelist. Wikidata: Q2694988 = Henry James, Sr. (American Swedenborgian theologian (1811–1882); 1811-1882; 7 sitelinks)"
+346,Michael Jackson,hard,ambiguous,singer is not a writer; writer namesakes exist. Wikidata: n/a
+360,John Gardner,hard,ambiguous,two novelists with the same name. Wikidata: n/a
+171,Shelley,hard,ambiguous,Mary or Percy Bysshe. Wikidata: n/a
+430,Machado,hard,ambiguous,"Antonio, Manuel or Machado de Assis. Wikidata: n/a | PIPELINE DIFFERS: Q243771"
+595,Juan Ruiz,hard,ambiguous,Arcipreste de Hita or other. Wikidata: n/a | PIPELINE DIFFERS: Q434597
+149,Anónimo,hard,not_an_author,placeholder. Wikidata: n/a
+469,VV.AA.,hard,not_an_author,placeholder. Wikidata: n/a
+221,Real Academia Española,hard,not_an_author,organization. Wikidata: n/a
+269,Lonely Planet,hard,not_an_author,organization. Wikidata: n/a
+556,Tomás Ibarrola Sáenz,hard,not_found,no Wikidata or Open Library result. Wikidata: n/a
+485,Lucía Benavente Ortuño,hard,not_found,no Wikidata or Open Library result. Wikidata: n/a
+637,Julio Cortázar (traductor),hard,Q174210,role in parentheses; the author. Wikidata: Q174210 = Julio Cortázar (Argentine writer and translator (1914–1984); 1914-1984; 90 sitelinks)
+71,"Goethe, Johann Wolfgang von",hard,Q5879,"catalogue format. Wikidata: Q5879 = Johann Wolfgang von Goethe (German writer, artist, natural scientist and politician (1749–1832); 1749-1832; 281 sitelinks)"
+376,"Dumas, Alexandre, 1802-1870",hard,Q38337,catalogue format with years. Wikidata: Q38337 = Alexandre Dumas (French writer and dramatist (1802–1870); 1802-1870; 175 sitelinks)
+506,Carmen Mola,hard,Q99653031,collective pseudonym with its own item. Wikidata: Q99653031 = Carmen Mola (Spanish writers pseudonym; None-None; 14 sitelinks)
+256,Álvaro de Campos,hard,Q8076778,heteronym with its own item. Wikidata: Q8076778 = Álvaro de Campos (heteronym of Fernando Pessoa; naval engineer and modernist poet; 1890-1935; 7 sitelinks)
+310,Mary Wollstonecraft Godwin,hard,Q47152,birth name of Mary Shelley. Wikidata: Q47152 = Mary Shelley (English writer (1797–1851); 1797-1851; 137 sitelinks) | PIPELINE DIFFERS: ambiguous
+7,Federico García Lorca,random,Q41408,"top Wikidata search hit (es); Q41408 = Federico García Lorca (Spanish poet, dramatist and prose writer (1898–1936); 1898-1936; 144 sitelinks)"
+28,Laura Esquivel,random,Q230586,top Wikidata search hit (es); Q230586 = Laura Esquivel (Mexican writer; 1950-None; 48 sitelinks)
+30,Lao Tse,random,Q9333,"top Wikidata search hit (es); Q9333 = Laozi (6th-century BC semi-legendary Chinese philosopher, founder of Taoism; -579--500; 218 sitelinks)"
+33,Carlos Fuentes,random,Q154691,top Wikidata search hit (es); Q154691 = Carlos Fuentes (Mexican writer (1928–2012); 1928-2012; 81 sitelinks)
+35,Ángeles Mastretta,random,Q252088,top Wikidata search hit (es); Q252088 = Ángeles Mastretta (Mexican writer; 1949-None; 15 sitelinks)
+96,Inca Garcilaso de la Vega,random,Q334711,top Wikidata search hit (es); Q334711 = Inca Garcilaso de la Vega (Spanish chronicler (1539-1616); 1539-1616; 52 sitelinks)
+102,Idea Vilariño,random,Q129533,"top Wikidata search hit (es); Q129533 = Idea Vilariño (Uruguayan poet, essayist and literary critic (1920-2009); 1920-2009; 21 sitelinks)"
+111,Diamela Eltit,random,Q2032745,top Wikidata search hit (es); Q2032745 = Diamela Eltit (Chilean writer (born 1947); 1947-None; 15 sitelinks)
+122,Jean-Baptiste Poquelin,random,Q687,top Wikidata search hit (es); Q687 = Molière (French playwright and actor (1622–1673); 1622-1673; 227 sitelinks)
+151,Laurence Sterne,random,Q218960,top Wikidata search hit (es); Q218960 = Laurence Sterne (Anglo-Irish novelist and Anglican cleric (1713–1768); 1713-1768; 79 sitelinks)
+169,George Eliot,random,Q131333,"top Wikidata search hit (es); Q131333 = George Eliot (English novelist, essayist, poet and journalist (1819–1880); 1819-1880; 140 sitelinks)"
+174,Oscar Wilde,random,Q30875,"top Wikidata search hit (es); Q30875 = Oscar Wilde (Irish poet, playwright, and aesthete (1854-1900); 1854-1900; 225 sitelinks)"
+216,F. Scott Fitzgerald,random,Q93354,top Wikidata search hit (es); Q93354 = F. Scott Fitzgerald (American writer (1896–1940); 1896-1940; 124 sitelinks)
+237,Ursula K. Le Guin,random,Q181659,top Wikidata search hit (es); Q181659 = Ursula K. Le Guin (American fantasy and science fiction author (1929–2018); 1929-2018; 112 sitelinks)
+239,Isaac Asimov,random,Q34981,top Wikidata search hit (es); Q34981 = Isaac Asimov (American writer and biochemist (1920–1992); 1920-1992; 163 sitelinks)
+243,Octavia E. Butler,random,Q239739,initials spacing defeats the plain search; the author. Wikidata: Q239739 = Octavia E. Butler (American science fiction writer (1947-2006); 1947-2006; 52 sitelinks)
+253,Confucio,random,Q4604,top Wikidata search hit (es); Q4604 = Confucius (5th-century BCE Chinese philosopher and politician; -551--479; 316 sitelinks)
+266,Doris Lessing,random,Q40874,"top Wikidata search hit (es); Q40874 = Doris Lessing (British novelist, poet, playwright, librettist, biographer, and short story writer (1919–2013); 1919-2013; 135 sitelinks)"
+299,Émile Zola,random,Q504,"top Wikidata search hit (es); Q504 = Émile Zola (French novelist, journalist, playwright, and poet (1840–1902); 1840-1902; 167 sitelinks)"
+302,Stendhal,random,Q502,top Wikidata search hit (es); Q502 = Stendhal (French writer (1783–1842); 1783-1842; 136 sitelinks)
+370,Sapphire,random,Q461075,top Wikidata search hit (es); Q461075 = Sapphire (American author and poet; 1950-None; 13 sitelinks) | PIPELINE DIFFERS: not_found
+453,Hwang Sok-yong,random,Q484947,top Wikidata search hit (es); Q484947 = Hwang Sok-yong (South Korean writer; 1943-None; 17 sitelinks)
+456,Novalis,random,Q60684,top Wikidata search hit (es); Q60684 = Novalis (German poet and writer (1772-1801); 1772-1801; 115 sitelinks)
+486,Richard Ford,random,Q547794,"top search hit is a different Richard Ford; American novelist assumed, REVIEW. Wikidata: Q547794 = Richard Ford (American novelist and short story writer; 1944-None; 37 sitelinks)"
+545,Nguyễn Du,random,Q313322,top Wikidata search hit (es); Q313322 = Nguyễn Du (Vietnamese poet (1765-1820); 1766-1820; 37 sitelinks)
+587,Saki,random,Q311526,top Wikidata search hit (es); Q311526 = Saki (British writer; 1870-1916; 51 sitelinks)
+604,Elie Wiesel,random,Q18391,"top Wikidata search hit (es); Q18391 = Elie Wiesel (Romanian-born American writer, professor, political activist, Nobel laureate, and Holocaust survivor (1928–2016); 1928-2016; 106 sitelinks)"
+634,Theodor Seuss Geisel,random,Q298685,top Wikidata search hit (es); Q298685 = Dr. Seuss (American children's author and cartoonist (1904–1991); 1904-1991; 79 sitelinks)
+635,Guillermo Shakespeare,random,not_found,no Wikidata search hit
+648,Juan Ruiz de Alarcón,random,Q356532,"top Wikidata search hit (es); Q356532 = Juan Ruiz de Alarcón (Spanish writer, from New Spain; 1581-1639; 35 sitelinks)"

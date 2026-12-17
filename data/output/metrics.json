@@ -1,0 +1,251 @@
+{
+  "candidates": {
+    "ambiguous_with_two_eligible": 5,
+    "ambiguous_with_two_eligible_pct": 1.0,
+    "authors_confirmed": 554,
+    "authors_unconfirmed": 11,
+    "automatic_matches_with_non_eligible": 0,
+    "mean_per_ambiguous": 5.0,
+    "mean_per_resolution": 4.07,
+    "rejected_by_reason": {
+      "occupation": 330,
+      "type": 1533
+    },
+    "total_rows": 2651
+  },
+  "completeness": {
+    "confirmed_authors": 554,
+    "fields": {
+      "birth_year": 0.9711,
+      "bne_id": 0.9477,
+      "citizenship": 0.9783,
+      "death_year": 0.7094,
+      "description": 1.0,
+      "gender": 0.9946,
+      "isni": 0.9964,
+      "language": 0.9964,
+      "name_en": 0.9801,
+      "name_es": 0.944,
+      "openlibrary_id": 0.9639,
+      "pseudonym": 0.2653,
+      "viaf": 1.0,
+      "wikipedia_en": 0.9982,
+      "wikipedia_es": 0.9675
+    }
+  },
+  "consistency": {
+    "birth_conflicts": 22,
+    "death_before_birth": 0,
+    "death_conflicts": 16,
+    "future_dates": 0,
+    "lifespan_over_limit": 0
+  },
+  "coverage": {
+    "ambiguous": 5,
+    "ambiguous_pct": 0.0078,
+    "by_source": {
+      "wikidata-alias": 52,
+      "wikidata-fuzzy": 6,
+      "wikidata-label": 570
+    },
+    "by_status": {
+      "ambiguous": 5,
+      "matched": 628,
+      "not_found": 8
+    },
+    "coverage": 0.9797,
+    "coverage_wikidata_only": 0.9797,
+    "matched": 628,
+    "multi_author_parts_by_status": {
+      "matched": 2
+    },
+    "not_found": 8,
+    "not_found_pct": 0.0125,
+    "not_found_rows": [
+      {
+        "normalized_name": "John Williams",
+        "raw_name": "John Williams",
+        "seed_id": 294
+      },
+      {
+        "normalized_name": "Fígaro",
+        "raw_name": "Fígaro",
+        "seed_id": 342
+      },
+      {
+        "normalized_name": "Sapphire",
+        "raw_name": "Sapphire",
+        "seed_id": 370
+      },
+      {
+        "normalized_name": "Lucía Benavente Ortuño",
+        "raw_name": "Lucía Benavente Ortuño",
+        "seed_id": 485
+      },
+      {
+        "normalized_name": "Carlos Dickens",
+        "raw_name": "Carlos Dickens",
+        "seed_id": 496
+      },
+      {
+        "normalized_name": "Cide Hamete Benengeli",
+        "raw_name": "Cide Hamete Benengeli",
+        "seed_id": 527
+      },
+      {
+        "normalized_name": "Tomás Ibarrola Sáenz",
+        "raw_name": "Tomás Ibarrola Sáenz",
+        "seed_id": 556
+      },
+      {
+        "normalized_name": "Guillermo Shakespeare",
+        "raw_name": "Guillermo Shakespeare",
+        "seed_id": 635
+      }
+    ],
+    "person_rows": 641,
+    "secondary_pct": 0.0
+  },
+  "duplicates": {
+    "author_groups": 63,
+    "largest": [
+      {
+        "author_id": "wd:Q5878",
+        "rows": 4
+      },
+      {
+        "author_id": "wd:Q892",
+        "rows": 4
+      },
+      {
+        "author_id": "wd:Q909",
+        "rows": 4
+      },
+      {
+        "author_id": "wd:Q991",
+        "rows": 4
+      },
+      {
+        "author_id": "wd:Q127332",
+        "rows": 3
+      },
+      {
+        "author_id": "wd:Q174880",
+        "rows": 3
+      },
+      {
+        "author_id": "wd:Q298035",
+        "rows": 3
+      },
+      {
+        "author_id": "wd:Q35610",
+        "rows": 3
+      },
+      {
+        "author_id": "wd:Q7243",
+        "rows": 3
+      },
+      {
+        "author_id": "wd:Q1067",
+        "rows": 2
+      }
+    ],
+    "name_keys_with_several_authors": [],
+    "rows_in_groups": 139
+  },
+  "overrides": {
+    "applied": {},
+    "rows_decided_by_override": 0,
+    "stale": [],
+    "status_automatic_only": {
+      "ambiguous": 5,
+      "matched": 630,
+      "not_an_author": 8,
+      "not_found": 8
+    },
+    "status_with_overrides": {
+      "ambiguous": 5,
+      "matched": 630,
+      "not_an_author": 8,
+      "not_found": 8
+    }
+  },
+  "precision": {
+    "note": "no validated gold sample yet",
+    "status": "pending"
+  },
+  "provenance": {
+    "git_sha": "d1ca952a7d3edbf116f7aae467f8c69e7bd3d75c",
+    "http_cold_run": {
+      "www.wikidata.org": {
+        "cached": 48,
+        "requests": 1891
+      }
+    },
+    "http_last_run": {
+      "www.wikidata.org": {
+        "cached": 1939,
+        "requests": 0
+      }
+    },
+    "pipeline_version": "0.1.0",
+    "retrieved_at_max": "2026-12-17T12:55:47Z",
+    "retrieved_at_min": "2026-12-17T12:12:41Z",
+    "runs": 5
+  },
+  "thresholds": [
+    {
+      "check": "Cobertura con Wikidata sola >= 90 %",
+      "ok": true,
+      "value": 0.9797
+    },
+    {
+      "check": "Ambiguos <= 5 %",
+      "ok": true,
+      "value": 0.0078
+    },
+    {
+      "check": "No encontrados <= 3 %",
+      "ok": true,
+      "value": 0.0125
+    },
+    {
+      "check": "100 % de ambiguos con >= 2 candidatos elegibles",
+      "ok": true,
+      "value": 1.0
+    },
+    {
+      "check": "0 coincidencias automaticas con no elegibles",
+      "ok": true,
+      "value": 0
+    },
+    {
+      "check": "Fuentes secundarias <= 2 %",
+      "ok": true,
+      "value": 0.0
+    },
+    {
+      "check": "Precision matched alta/media >= 95 %",
+      "ok": null,
+      "value": null
+    }
+  ],
+  "traceability": {
+    "by_class": {
+      "empty": 1,
+      "multi_author": 1,
+      "organization": 2,
+      "person": 641,
+      "placeholder": 5
+    },
+    "by_status": {
+      "ambiguous": 5,
+      "matched": 630,
+      "not_an_author": 8,
+      "not_found": 8
+    },
+    "resolutions": 651,
+    "seed_names": 650,
+    "seeds_without_resolution": 0
+  }
+}
