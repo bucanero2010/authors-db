@@ -532,10 +532,10 @@
     "rows_decided_by_override": 5,
     "stale": [],
     "status_automatic_only": {
-      "ambiguous": 15,
-      "matched": 621,
+      "ambiguous": 18,
+      "matched": 622,
       "not_an_author": 8,
-      "not_found": 2
+      "not_found": 3
     },
     "status_with_overrides": {
       "ambiguous": 15,
@@ -565,7 +565,7 @@
     "pipeline_version": "0.1.0",
     "retrieved_at_max": "2026-12-17T14:12:14Z",
     "retrieved_at_min": "2026-12-17T12:12:41Z",
-    "runs": 12
+    "runs": 13
   },
   "run_changes": {
     "by_transition": {

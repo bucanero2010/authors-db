@@ -224,7 +224,7 @@ def overrides(conn) -> dict:
     by_status_rules = {
         r[0]: r[1]
         for r in conn.execute(
-            "SELECT status, COUNT(*) FROM resolutions WHERE decided_by = 'rules' GROUP BY 1 ORDER BY 1"
+            "SELECT rules_status, COUNT(*) FROM resolutions GROUP BY 1 ORDER BY 1"
         )
     }
     return {

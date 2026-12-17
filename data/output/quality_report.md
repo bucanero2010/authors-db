@@ -75,7 +75,7 @@ Cobertura automatica frente a corregida (por overrides):
 
 - Aplicados: {'not_an_author': 1, 'select': 4}; obsoletos: 0 [].
 - Filas decididas por override: 5.
-- Estados solo automaticos: {'ambiguous': 15, 'matched': 621, 'not_an_author': 8, 'not_found': 2}.
+- Estados solo automaticos: {'ambiguous': 18, 'matched': 622, 'not_an_author': 8, 'not_found': 3}.
 - Estados con overrides (corregidos): {'ambiguous': 15, 'matched': 625, 'not_an_author': 9, 'not_found': 2}.
 
 ## 6. Completitud por campo (`confirmed=1`, n=553)
