@@ -142,6 +142,28 @@ Cambios de reglas (commits 15-17) y overrides revisados (commit 18).
 - **Informe**: las cifras automáticas se calculan con `rules_status` (estado previo a los
   overrides); corregido: cobertura 97.2 %, ambiguos 2.3 %, no encontrados 0.3 %.
 
+## Escalado y actualización
+
+Estado actual: peticiones a la API pública de Wikidata (<= 1 por segundo) con caché local. En frío,
+650 filas costaron 1.891 peticiones (unos 40 minutos); la segunda ejecución hace 0. A ese ritmo
+100.000 nombres serían unos 3 días y un millón unas 5 semanas.
+
+Camino propuesto, de menor a mayor cambio (no implementado):
+
+1. **Deduplicar por `name_key`** antes de buscar (hoy hay 62 grupos con el mismo autor).
+2. **Ejecución incremental**: solo nombres nuevos o cambiados, con caducidad por entrada de caché
+   y refresco por `source_revision`.
+3. **Índice local de Wikidata** (volcado filtrado a humanos con ocupación de escritura, cargado en
+   SQLite con FTS o en un motor de búsqueda). Es un generador nuevo que cumple el protocolo
+   `CandidateGenerator`; `decide()`, overrides y almacenamiento no cambian. Riesgo: reproducir la
+   tolerancia de `wbsearchentities` (alias, transliteraciones), por lo que habría que repetir la
+   evaluación contra la muestra de referencia.
+4. **Actualización periódica**: volcado semanal más consulta de cambios recientes entre volcados;
+   los overrides siguen como cola revisada por una persona.
+
+Decisión del autor: no se añade otra fuente de datos (Open Library, VIAF, BNE); Wikidata es el nodo
+que enlaza esos identificadores y se mantiene como única fuente. Ver `docs/not_found_triage.md`.
+
 ## Limitaciones conocidas
 
 - La muestra de referencia (`data/input/gold_sample.csv`, 30 holdout + 30 dev) fue elaborada y revisada por el autor. La
@@ -151,4 +173,4 @@ Cambios de reglas (commits 15-17) y overrides revisados (commit 18).
 - Los homónimos de una sola palabra siguen ambiguos por diseño (Dante, Machado...).
 - Una pista de búsqueda en un idioma no buscado se conserva si nadie más coincide; podría
   ascender a un homónimo erróneo cuando no exista ningún candidato exacto en es/en.
-- Triage de no encontrados, obras, CI y README quedan fuera de esta iteración.
+- La tabla opcional de obras notables no se ha implementado (recorte de alcance).
