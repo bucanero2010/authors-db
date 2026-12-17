@@ -144,7 +144,9 @@ Cambios de reglas (commits 15-17) y overrides revisados (commit 18).
 
 ## Limitaciones conocidas
 
-- La muestra de referencia no está validada por una persona; no se publica precisión.
+- La muestra de referencia (`data/input/gold_sample.csv`, 30 holdout + 30 dev) fue elaborada y revisada por el autor. La
+  precisión del holdout es una cota optimista: n=30 y casos mayoritariamente claros. En dev (casos
+  difíciles) el pipeline deja ambiguos varios homónimos que la muestra resuelve al autor más conocido.
 - Los márgenes de notoriedad usan sitelinks como proxy y pueden fallar en autores poco enlazados.
 - Los homónimos de una sola palabra siguen ambiguos por diseño (Dante, Machado...).
 - Una pista de búsqueda en un idioma no buscado se conserva si nadie más coincide; podría

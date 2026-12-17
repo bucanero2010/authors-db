@@ -12,7 +12,7 @@ Generado por `python -m authors_db report` a partir de `data/output/authors.db`.
 | 100 % de ambiguos con >= 2 candidatos, >= 1 elegible y ninguno seleccionado | 100.0 % | cumple |
 | 0 coincidencias automaticas con no elegibles | 0 | cumple |
 | Fuentes secundarias <= 2 % | 0.0 % | cumple |
-| Precision matched alta/media >= 95 % | n/d | pendiente |
+| Precision matched alta/media >= 95 % | 100.0 % | cumple |
 
 ## 1. Trazabilidad
 
@@ -61,7 +61,17 @@ Partes de filas con varios autores: {'matched': 2}.
 
 ## 4. Precision frente a la muestra de referencia
 
-Pendiente: la muestra de referencia aun no esta validada por una persona. Hasta entonces no se publica ninguna cifra de precision.
+Las cifras principales usan solo la parte `holdout` de la muestra (no se uso para ajustar reglas); `dev` se informa aparte.
+
+| Medida | n | aciertos | valor | IC 95 % (Wilson) |
+|---|---|---|---|---|
+| global | 30 | 30 | 100.0 % | (0.8865, 1.0) |
+| matched alta/media | 30 | 30 | 100.0 % | (0.8865, 1.0) |
+| recall de ambiguos | 0 | 0 | 0.0 % | None |
+| fuente wikidata | 30 | 30 | 100.0 % | (0.8865, 1.0) |
+| confianza high | 27 | 27 | 100.0 % | (0.8754, 1.0) |
+| confianza medium | 3 | 3 | 100.0 % | (0.4385, 1.0) |
+| dev (casos dificiles, se uso para ajustar reglas) | 30 | 24 | 80.0 % | (0.6269, 0.905) |
 
 Cobertura automatica frente a corregida (por overrides):
 

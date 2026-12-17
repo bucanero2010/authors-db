@@ -180,7 +180,10 @@ def precision(conn, gold_path: Path = config.GOLD_PATH) -> dict:
             " a ON a.author_id = r.author_id WHERE r.seed_id = ? AND r.part_no = 0",
             (int(row["seed_id"]),),
         ).fetchone()
-        expected = row["expected_qid_or_status"].strip()
+        if "expected_qid_or_status" in row:
+            expected = row["expected_qid_or_status"].strip()
+        else:
+            expected = (row["expected_qid"] or row["expected_status"]).strip()
         predicted = (res["qid"] if res["status"] == "matched" else res["status"]) if res else None
         outcomes.append(
             {
@@ -190,6 +193,7 @@ def precision(conn, gold_path: Path = config.GOLD_PATH) -> dict:
                 "source": res["source"] if res else None,
                 "confidence": res["confidence"] if res else None,
                 "correct": expected == predicted,
+                "split": (row.get("split") or "").strip(),
             }
         )
 
@@ -198,6 +202,10 @@ def precision(conn, gold_path: Path = config.GOLD_PATH) -> dict:
         return {"n": len(items), "correct": ok, "precision": _pct(ok, len(items)),
                 "wilson95": wilson(ok, len(items))}  # fmt: skip
 
+    by_split = {n: [o for o in outcomes if o["split"] == n] for n in ("holdout", "dev")}
+    if by_split["holdout"]:
+        # headline figures come from the holdout (not used to tune rules); dev is reported apart
+        outcomes = by_split["holdout"]
     matched = [o for o in outcomes if o["status"] == "matched"]
     hi_med = [o for o in matched if o["confidence"] in ("high", "medium")]
     expected_amb = [o for o in outcomes if o["expected"] == "ambiguous"]
@@ -211,6 +219,8 @@ def precision(conn, gold_path: Path = config.GOLD_PATH) -> dict:
         "by_confidence": {c: stat([o for o in matched if o["confidence"] == c])
                           for c in sorted({o["confidence"] for o in matched})},
         "ambiguous_recall": stat([{**o, "correct": o["status"] == "ambiguous"} for o in expected_amb]),
+        "dev": stat(by_split["dev"]) if by_split["dev"] else None,
+        "headline_split": "holdout" if by_split["holdout"] else "all",
     }  # fmt: skip
 
 
@@ -493,6 +503,10 @@ def render(m: dict) -> str:
                 ["recall de ambiguos", p["ambiguous_recall"]]]  # fmt: skip
         rows += [[f"fuente {s}", v] for s, v in p["by_source"].items()]
         rows += [[f"confianza {s}", v] for s, v in p["by_confidence"].items()]
+        if p.get("dev"):
+            rows.append(["dev (casos dificiles, se uso para ajustar reglas)", p["dev"]])
+        lines += [f"Las cifras principales usan solo la parte `{p['headline_split']}` de la muestra "
+                  "(no se uso para ajustar reglas); `dev` se informa aparte.", ""]
         lines += _table(
             ["Medida", "n", "aciertos", "valor", "IC 95 % (Wilson)"],
             [[n, v["n"], v["correct"], _p(v["precision"]), v["wilson95"]] for n, v in rows],

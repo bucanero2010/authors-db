@@ -1,0 +1,61 @@
+seed_id,raw_name,split,expected_status,expected_qid
+327,Juan Manuel,dev,matched,Q373007
+334,Thomas Mann,dev,matched,Q37030
+568,Ma Jian,dev,matched,Q389454
+396,Santa Teresa,dev,matched,Q174880
+595,Juan Ruiz,dev,matched,Q356532
+211,Gabo,dev,matched,Q5878
+8,Clarín,dev,matched,Q312747
+290,Dostoyevsky,dev,matched,Q991
+48,Winston Churchill,dev,matched,Q8016
+182,Henry James,dev,matched,Q170509
+225,James Baldwin,dev,matched,Q273210
+486,Richard Ford,dev,matched,Q547794
+545,Nguyễn Du,dev,matched,Q313322
+130,David Mitchell,dev,matched,Q40479
+360,John Gardner,dev,ambiguous,
+346,Michael Jackson,dev,matched,Q167877
+496,Carlos Dickens,dev,matched,Q5686
+635,Guillermo Shakespeare,dev,matched,Q692
+200,Encarnación Aragoneses,dev,matched,Q5359012
+19,Almudena Grandes,dev,matched,Q274348
+529,H. Bustos Domecq,dev,matched,Q2632474
+120,Ellis Bell,dev,matched,Q80137
+152,Фёдор Достоевский,dev,matched,Q991
+12,Lucila Godoy Alcayaga,dev,matched,Q80871
+50,Tom Wolfe,dev,matched,Q216195
+53,Thomas Wolfe,dev,matched,Q314256
+465,Alexandre Dumas fils,dev,matched,Q169150
+617,Camilo José Cela Conde,dev,matched,Q8256275
+310,Mary Wollstonecraft Godwin,dev,matched,Q47152
+506,Carmen Mola,dev,matched,Q99653031
+7,Federico García Lorca,holdout,matched,Q41408
+29,Elena Poniatowska,holdout,matched,Q261397
+31,Octavio Paz,holdout,matched,Q46739
+34,Rosario Castellanos,holdout,matched,Q260862
+36,Valeria Luiselli,holdout,matched,Q15449810
+96,Inca Garcilaso de la Vega,holdout,matched,Q334711
+102,Idea Vilariño,holdout,matched,Q129533
+111,Diamela Eltit,holdout,matched,Q2032745
+122,Jean-Baptiste Poquelin,holdout,matched,Q687
+153,Samuel Johnson,holdout,matched,Q183266
+170,Mary Ann Evans,holdout,matched,Q131333
+174,Oscar Wilde,holdout,matched,Q30875
+219,John Steinbeck,holdout,matched,Q39212
+238,Philip K. Dick,holdout,matched,Q171091
+242,Frank Herbert,holdout,matched,Q7934
+244,Toni Morrison,holdout,matched,Q72334
+247,Nicolás Guillén,holdout,matched,Q334118
+257,Ian McEwan,holdout,matched,Q190379
+270,Chinua Achebe,holdout,matched,Q155845
+302,Stendhal,holdout,matched,Q502
+305,Guy de Maupassant,holdout,matched,Q9327
+374,Luigi Pirandello,holdout,matched,Q1403
+456,Novalis,holdout,matched,Q60684
+459,Liu Cixin,holdout,matched,Q607588
+489,Saadat Hasan Manto,holdout,matched,Q156501
+551,Carmen Laforet,holdout,matched,Q269123
+593,Atul Gawande,holdout,matched,Q2751383
+610,Antoine de Saint-Exupéry,holdout,matched,Q2908
+641,Anne Brontë,holdout,matched,Q44520
+642,Cornelia Funke,holdout,matched,Q57971

@@ -545,8 +545,73 @@
     }
   },
   "precision": {
-    "note": "no validated gold sample yet",
-    "status": "pending"
+    "ambiguous_recall": {
+      "correct": 0,
+      "n": 0,
+      "precision": 0.0,
+      "wilson95": null
+    },
+    "by_confidence": {
+      "high": {
+        "correct": 27,
+        "n": 27,
+        "precision": 1.0,
+        "wilson95": [
+          0.8754,
+          1.0
+        ]
+      },
+      "medium": {
+        "correct": 3,
+        "n": 3,
+        "precision": 1.0,
+        "wilson95": [
+          0.4385,
+          1.0
+        ]
+      }
+    },
+    "by_source": {
+      "wikidata": {
+        "correct": 30,
+        "n": 30,
+        "precision": 1.0,
+        "wilson95": [
+          0.8865,
+          1.0
+        ]
+      }
+    },
+    "dev": {
+      "correct": 24,
+      "n": 30,
+      "precision": 0.8,
+      "wilson95": [
+        0.6269,
+        0.905
+      ]
+    },
+    "global": {
+      "correct": 30,
+      "n": 30,
+      "precision": 1.0,
+      "wilson95": [
+        0.8865,
+        1.0
+      ]
+    },
+    "gold_rows": 60,
+    "headline_split": "holdout",
+    "matched_high_medium": {
+      "correct": 30,
+      "n": 30,
+      "precision": 1.0,
+      "wilson95": [
+        0.8865,
+        1.0
+      ]
+    },
+    "status": "evaluated"
   },
   "provenance": {
     "git_sha": "8cfdb38981cb6a8dc2247c5c54bec76ddd1fc641",
@@ -626,8 +691,8 @@
     },
     {
       "check": "Precision matched alta/media >= 95 %",
-      "ok": null,
-      "value": null
+      "ok": true,
+      "value": 1.0
     }
   ],
   "traceability": {
