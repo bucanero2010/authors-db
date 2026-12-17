@@ -6,8 +6,8 @@ Generado por `python -m authors_db report` a partir de `data/output/authors.db`.
 
 | Comprobacion | Valor | Resultado |
 |---|---|---|
-| Cobertura automatica con Wikidata sola >= 90 % | 96.7 % | cumple |
-| Ambiguos automaticos <= 5 % | 2.8 % | cumple |
+| Cobertura automatica con Wikidata sola >= 90 % | 97.0 % | cumple |
+| Ambiguos automaticos <= 5 % | 2.5 % | cumple |
 | No encontrados automaticos <= 3 % | 0.5 % | cumple |
 | 100 % de ambiguos con >= 2 candidatos, >= 1 elegible y ninguno seleccionado | 100.0 % | cumple |
 | 0 coincidencias automaticas con no elegibles | 0 | cumple |
@@ -28,22 +28,22 @@ Generado por `python -m authors_db report` a partir de `data/output/authors.db`.
 
 | Estado | Resoluciones |
 |---|---|
-| ambiguous | 15 |
-| matched | 625 |
+| ambiguous | 13 |
+| matched | 627 |
 | not_an_author | 9 |
 | not_found | 2 |
 
 ## 2. Cobertura (filas de clase `person`)
 
-- Filas: 641; emparejadas: 623 (97.2 %); solo Wikidata: 96.6 %.
-- Ambiguos: 15 (2.3 %); no encontrados: 2 (0.3 %).
+- Filas: 641; emparejadas: 625 (97.5 %); solo Wikidata: 96.9 %.
+- Ambiguos: 13 (2.0 %); no encontrados: 2 (0.3 %).
 
 | Fuente y tipo de coincidencia | Filas |
 |---|---|
 | override | 4 |
 | wikidata-alias | 49 |
 | wikidata-fuzzy | 2 |
-| wikidata-label | 568 |
+| wikidata-label | 570 |
 
 No encontrados (la clasificacion se hace en `docs/not_found_triage.md`):
 
@@ -54,10 +54,10 @@ Partes de filas con varios autores: {'matched': 2}.
 
 ## 3. Candidatos
 
-- Filas en `resolution_candidates`: 2480; media por resolucion: 3.81; media por ambiguo: 7.47.
+- Filas en `resolution_candidates`: 2459; media por resolucion: 3.78; media por ambiguo: 7.85.
 - Ambiguos con al menos 2 candidatos, 1 elegible y ninguno seleccionado: 100.0 %.
-- Candidatos no elegibles por motivo: {'occupation': 284, 'type': 1224}.
-- Autores con `confirmed=1`: 553; con `confirmed=0`: 21.
+- Candidatos no elegibles por motivo: {'occupation': 289, 'type': 1211}.
+- Autores con `confirmed=1`: 555; con `confirmed=0`: 18.
 
 ## 4. Precision frente a la muestra de referencia
 
@@ -67,18 +67,18 @@ Cobertura automatica frente a corregida (por overrides):
 
 | Medida | Automatica | Corregida |
 |---|---|---|
-| cobertura | 96.7 % | 97.2 % |
-| ambiguos | 2.8 % | 2.3 % |
+| cobertura | 97.0 % | 97.5 % |
+| ambiguos | 2.5 % | 2.0 % |
 | no encontrados | 0.5 % | 0.3 % |
 
 ## 5. Overrides
 
 - Aplicados: {'not_an_author': 1, 'select': 4}; obsoletos: 0 [].
 - Filas decididas por override: 5.
-- Estados solo automaticos: {'ambiguous': 18, 'matched': 622, 'not_an_author': 8, 'not_found': 3}.
-- Estados con overrides (corregidos): {'ambiguous': 15, 'matched': 625, 'not_an_author': 9, 'not_found': 2}.
+- Estados solo automaticos: {'ambiguous': 16, 'matched': 624, 'not_an_author': 8, 'not_found': 3}.
+- Estados con overrides (corregidos): {'ambiguous': 13, 'matched': 627, 'not_an_author': 9, 'not_found': 2}.
 
-## 6. Completitud por campo (`confirmed=1`, n=553)
+## 6. Completitud por campo (`confirmed=1`, n=555)
 
 | Campo | Con valor |
 |---|---|
@@ -87,7 +87,7 @@ Cobertura automatica frente a corregida (por overrides):
 | description | 100.0 % |
 | gender | 99.3 % |
 | birth_year | 96.9 % |
-| death_year | 70.9 % |
+| death_year | 70.8 % |
 | wikipedia_es | 96.8 % |
 | wikipedia_en | 99.8 % |
 | viaf | 100.0 % |
@@ -96,7 +96,7 @@ Cobertura automatica frente a corregida (por overrides):
 | bne_id | 94.6 % |
 | citizenship | 97.7 % |
 | language | 99.5 % |
-| pseudonym | 26.6 % |
+| pseudonym | 26.5 % |
 
 Limitacion conocida: la completitud de obras notables (P800) depende de Wikidata y no se corrige.
 
@@ -154,19 +154,16 @@ Ejemplos de conflictos de fecha (todos los valores no descartados):
 
 ## 9. Procedencia
 
-- `git_sha` de la ultima ejecucion: 26cf203180cc522cdf564869a17c0b9c6ab2bec4; version: 0.1.0.
+- `git_sha` de la ultima ejecucion: 8cfdb38981cb6a8dc2247c5c54bec76ddd1fc641; version: 0.1.0.
 - `retrieved_at`: de 2026-12-17T12:12:41Z a 2026-12-17T14:12:14Z.
-- Peticiones frente a respuestas cacheadas (ultima ejecucion): {'www.wikidata.org': {'cached': 2711, 'requests': 0}}.
+- Peticiones frente a respuestas cacheadas (ultima ejecucion): {'www.wikidata.org': {'cached': 2672, 'requests': 0}}.
 - Ejecucion en frio (la de mas peticiones): {'www.wikidata.org': {'cached': 48, 'requests': 1891}}.
 
 ## 10. Cambios respecto a la ejecucion anterior
 
-Filas cuyo estado o `author_id` cambio (ejecucion 10): 5. Transiciones: {'ambiguous -> matched': 3, 'matched -> matched': 1, 'not_found -> not_an_author': 1}.
+Filas cuyo estado o `author_id` cambio (ejecucion 15): 2. Transiciones: {'not_found -> matched': 2}.
 
 | seed_id | nombre | estado antes | estado ahora | author_id antes | author_id ahora |
 |---|---|---|---|---|---|
-| 342 | Fígaro | ambiguous | matched |  | wd:Q298773 |
-| 370 | Sapphire | ambiguous | matched |  | wd:Q461075 |
-| 479 | Rosalía | ambiguous | matched |  | wd:Q464264 |
-| 527 | Cide Hamete Benengeli | not_found | not_an_author |  |  |
-| 529 | H. Bustos Domecq | matched | matched | wd:Q298035 | wd:Q2632474 |
+| 364 | S. Y. Agnon | not_found | matched |  | wd:Q133042 |
+| 530 | Ernesto Che Guevara | not_found | matched |  | wd:Q5809 |

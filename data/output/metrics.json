@@ -1,36 +1,36 @@
 {
   "candidates": {
-    "ambiguous_valid": 15,
+    "ambiguous_valid": 13,
     "ambiguous_valid_pct": 1.0,
-    "authors_confirmed": 553,
-    "authors_unconfirmed": 21,
+    "authors_confirmed": 555,
+    "authors_unconfirmed": 18,
     "automatic_matches_with_non_eligible": 0,
-    "mean_per_ambiguous": 7.47,
-    "mean_per_resolution": 3.81,
+    "mean_per_ambiguous": 7.85,
+    "mean_per_resolution": 3.78,
     "rejected_by_reason": {
-      "occupation": 284,
-      "type": 1224
+      "occupation": 289,
+      "type": 1211
     },
-    "total_rows": 2480
+    "total_rows": 2459
   },
   "completeness": {
-    "confirmed_authors": 553,
+    "confirmed_authors": 555,
     "fields": {
-      "birth_year": 0.9693,
-      "bne_id": 0.9458,
-      "citizenship": 0.9765,
-      "death_year": 0.7089,
+      "birth_year": 0.9694,
+      "bne_id": 0.9459,
+      "citizenship": 0.9766,
+      "death_year": 0.7081,
       "description": 1.0,
       "gender": 0.9928,
       "isni": 0.9964,
       "language": 0.9946,
-      "name_en": 0.9801,
-      "name_es": 0.9439,
-      "openlibrary_id": 0.962,
-      "pseudonym": 0.2658,
+      "name_en": 0.9802,
+      "name_es": 0.9441,
+      "openlibrary_id": 0.9622,
+      "pseudonym": 0.2649,
       "viaf": 1.0,
       "wikipedia_en": 0.9982,
-      "wikipedia_es": 0.9675
+      "wikipedia_es": 0.9676
     }
   },
   "conflict_examples": {
@@ -425,38 +425,38 @@
     "lifespan_over_limit": 0
   },
   "coverage": {
-    "ambiguous": 15,
-    "ambiguous_pct": 0.0234,
+    "ambiguous": 13,
+    "ambiguous_pct": 0.0203,
     "automatic": {
-      "ambiguous_pct": 0.0281,
+      "ambiguous_pct": 0.025,
       "by_status": {
-        "ambiguous": 18,
-        "matched": 620,
+        "ambiguous": 16,
+        "matched": 622,
         "not_found": 3
       },
-      "coverage": 0.9672,
+      "coverage": 0.9704,
       "not_found_pct": 0.0047
     },
     "by_source": {
       "override": 4,
       "wikidata-alias": 49,
       "wikidata-fuzzy": 2,
-      "wikidata-label": 568
+      "wikidata-label": 570
     },
     "by_status": {
-      "ambiguous": 15,
-      "matched": 623,
+      "ambiguous": 13,
+      "matched": 625,
       "not_an_author": 1,
       "not_found": 2
     },
     "corrected": {
-      "ambiguous_pct": 0.0234,
-      "coverage": 0.9719,
+      "ambiguous_pct": 0.0203,
+      "coverage": 0.975,
       "not_found_pct": 0.0031
     },
-    "coverage": 0.9719,
-    "coverage_wikidata_only": 0.9657,
-    "matched": 623,
+    "coverage": 0.975,
+    "coverage_wikidata_only": 0.9688,
+    "matched": 625,
     "multi_author_parts_by_status": {
       "matched": 2
     },
@@ -532,14 +532,14 @@
     "rows_decided_by_override": 5,
     "stale": [],
     "status_automatic_only": {
-      "ambiguous": 18,
-      "matched": 622,
+      "ambiguous": 16,
+      "matched": 624,
       "not_an_author": 8,
       "not_found": 3
     },
     "status_with_overrides": {
-      "ambiguous": 15,
-      "matched": 625,
+      "ambiguous": 13,
+      "matched": 627,
       "not_an_author": 9,
       "not_found": 2
     }
@@ -549,7 +549,7 @@
     "status": "pending"
   },
   "provenance": {
-    "git_sha": "26cf203180cc522cdf564869a17c0b9c6ab2bec4",
+    "git_sha": "8cfdb38981cb6a8dc2247c5c54bec76ddd1fc641",
     "http_cold_run": {
       "www.wikidata.org": {
         "cached": 48,
@@ -558,80 +558,51 @@
     },
     "http_last_run": {
       "www.wikidata.org": {
-        "cached": 2711,
+        "cached": 2672,
         "requests": 0
       }
     },
     "pipeline_version": "0.1.0",
     "retrieved_at_max": "2026-12-17T14:12:14Z",
     "retrieved_at_min": "2026-12-17T12:12:41Z",
-    "runs": 13
+    "runs": 15
   },
   "run_changes": {
     "by_transition": {
-      "ambiguous -> matched": 3,
-      "matched -> matched": 1,
-      "not_found -> not_an_author": 1
+      "not_found -> matched": 2
     },
     "changes": [
       {
-        "new_author_id": "wd:Q298773",
+        "new_author_id": "wd:Q133042",
         "new_status": "matched",
-        "old_author_id": null,
-        "old_status": "ambiguous",
-        "part_no": 0,
-        "raw_name": "Fígaro",
-        "seed_id": 342
-      },
-      {
-        "new_author_id": "wd:Q461075",
-        "new_status": "matched",
-        "old_author_id": null,
-        "old_status": "ambiguous",
-        "part_no": 0,
-        "raw_name": "Sapphire",
-        "seed_id": 370
-      },
-      {
-        "new_author_id": "wd:Q464264",
-        "new_status": "matched",
-        "old_author_id": null,
-        "old_status": "ambiguous",
-        "part_no": 0,
-        "raw_name": "Rosalía",
-        "seed_id": 479
-      },
-      {
-        "new_author_id": null,
-        "new_status": "not_an_author",
         "old_author_id": null,
         "old_status": "not_found",
         "part_no": 0,
-        "raw_name": "Cide Hamete Benengeli",
-        "seed_id": 527
+        "raw_name": "S. Y. Agnon",
+        "seed_id": 364
       },
       {
-        "new_author_id": "wd:Q2632474",
+        "new_author_id": "wd:Q5809",
         "new_status": "matched",
-        "old_author_id": "wd:Q298035",
-        "old_status": "matched",
+        "old_author_id": null,
+        "old_status": "not_found",
         "part_no": 0,
-        "raw_name": "H. Bustos Domecq",
-        "seed_id": 529
+        "raw_name": "Ernesto Che Guevara",
+        "seed_id": 530
       }
     ],
-    "run_id": 10
+    "run_id": 15
   },
   "thresholds": [
     {
       "check": "Cobertura automatica con Wikidata sola >= 90 %",
       "ok": true,
-      "value": 0.9672
+      "value": 0.9704
     },
     {
       "check": "Ambiguos automaticos <= 5 %",
       "ok": true,
-      "value": 0.0281
+      "value": 0.025
     },
     {
       "check": "No encontrados automaticos <= 3 %",
@@ -668,8 +639,8 @@
       "placeholder": 5
     },
     "by_status": {
-      "ambiguous": 15,
-      "matched": 625,
+      "ambiguous": 13,
+      "matched": 627,
       "not_an_author": 9,
       "not_found": 2
     },
