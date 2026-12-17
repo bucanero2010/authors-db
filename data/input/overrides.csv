@@ -1,0 +1,6 @@
+name_key,action,qid,reason,reviewed_at
+figaro,select,Q298773,"Fígaro es el seudónimo de Mariano José de Larra (Q298773, P742 'Fígaro'); las reglas no lo resuelven porque 'Fígaro' es una palabra con homónimos",2026-12-17
+cide hamete benengeli,not_an_author,,"Narrador ficticio de El Quijote (personaje, no autor real); Wikidata solo tiene el personaje, que no es elegible",2026-12-17
+sapphire,select,Q461075,"Sapphire (Q461075) es la autora estadounidense; el homónimo no elegible Q127583 (zafiro) tiene muchos más sitelinks y las reglas lo dejan ambiguo",2026-12-17
+rosalia,select,Q464264,"Rosalía de Castro (Q464264) es la poeta a la que se refiere la semilla; una sola palabra solo coincide de forma difusa y las reglas lo dejan ambiguo",2026-12-17
+h bustos domecq,select,Q2632474,"Honorio Bustos Domecq (Q2632474) es el seudónimo conjunto de Borges y Bioy Casares; Bioy Casares (Q298035) lo tiene como alias y gana por margen de notoriedad (7x)",2026-12-17

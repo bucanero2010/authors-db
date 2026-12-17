@@ -193,6 +193,14 @@ def test_dates_are_consistent(conn):
         ("Ellery Queen", "Q586362"),
         ("Tom Wolfe", "Q216195"),
         ("Thomas Wolfe", "Q314256"),
+        ("Gabo", "Q5878"),
+        ("Clarín", "Q312747"),
+        ("Dostoyevsky", "Q991"),
+        ("Voltaire", "Q9068"),
+        ("Fígaro", "Q298773"),
+        ("Sapphire", "Q461075"),
+        ("Rosalía", "Q464264"),
+        ("H. Bustos Domecq", "Q2632474"),
     ],
 )
 def test_spot_checks_match(conn, raw, qid):
@@ -223,7 +231,9 @@ def test_michael_jackson_and_john_gardner_are_ambiguous(conn):
     assert resolve(conn, "Shelley")["status"] == "ambiguous"
 
 
-@pytest.mark.parametrize("raw", ["Anónimo", "VV.AA.", "Real Academia Española"])
+@pytest.mark.parametrize(
+    "raw", ["Anónimo", "VV.AA.", "Real Academia Española", "Cide Hamete Benengeli"]
+)
 def test_not_an_author(conn, raw):
     assert resolve(conn, raw)["status"] == "not_an_author"
 
@@ -316,7 +326,7 @@ def test_not_found_has_no_eligible_candidate(conn):
 
 
 def test_one_word_and_partial_names_stay_ambiguous(conn):
-    for raw in ("Juan Manuel", "Rosalía", "Dante", "Brontë", "Guillén", "Goytisolo", "Machado"):
+    for raw in ("Juan Manuel", "Dante", "Brontë", "Guillén", "Goytisolo", "Machado"):
         assert resolve(conn, raw)["status"] == "ambiguous", raw
     juan = scalar(
         conn,
@@ -340,7 +350,7 @@ def test_machado_candidates_include_antonio_and_manuel(conn):
 def test_homonym_cases_are_in_the_review_queue():
     with open(config.OUTPUT_DIR / "review_queue.csv", encoding="utf-8", newline="") as handle:
         names = {row["raw_name"] for row in csv.DictReader(handle)}
-    assert {"Michael Jackson", "John Williams", "Sapphire", "Fígaro"} <= names
+    assert {"Michael Jackson", "John Williams", "Santa Teresa", "Dante"} <= names
 
 
 def test_translated_given_names_resolve_with_medium_confidence(conn):
@@ -356,3 +366,27 @@ def test_translated_given_names_resolve_with_medium_confidence(conn):
             "given_name_variant",
             "medium",
         )
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "Juan Manuel",
+        "Santa Teresa",
+        "Dante",
+        "Brontë",
+        "Machado",
+        "Guillén",
+        "Goytisolo",
+        "John Williams",
+        "Mary Wollstonecraft Godwin",
+    ],
+)
+def test_homonym_cases_stay_ambiguous_without_override(conn, raw):
+    row = conn.execute(
+        "SELECT status FROM resolutions r JOIN seed_names s ON s.seed_id = r.seed_id"
+        " WHERE s.raw_name = ?",
+        (raw,),
+    ).fetchone()
+    if row is not None:
+        assert row["status"] == "ambiguous"

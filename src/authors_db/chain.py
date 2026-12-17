@@ -123,7 +123,7 @@ def apply_override(
                     confidence=HIGH,
                     candidates=shown,
                     n_candidates=max(decision.n_candidates, len(shown)),
-                    n_eligible_found=decision.n_eligible_found,
+                    n_eligible_found=sum(1 for c in shown if c.eligible),
                     detail=o.reason,
                     decided_by="override",
                 ),

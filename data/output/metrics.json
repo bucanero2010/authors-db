@@ -1,32 +1,32 @@
 {
   "candidates": {
-    "ambiguous_valid": 18,
+    "ambiguous_valid": 15,
     "ambiguous_valid_pct": 1.0,
     "authors_confirmed": 553,
-    "authors_unconfirmed": 28,
+    "authors_unconfirmed": 21,
     "automatic_matches_with_non_eligible": 0,
-    "mean_per_ambiguous": 6.78,
-    "mean_per_resolution": 3.73,
+    "mean_per_ambiguous": 7.47,
+    "mean_per_resolution": 3.81,
     "rejected_by_reason": {
-      "occupation": 294,
-      "type": 1215
+      "occupation": 284,
+      "type": 1224
     },
-    "total_rows": 2426
+    "total_rows": 2480
   },
   "completeness": {
     "confirmed_authors": 553,
     "fields": {
-      "birth_year": 0.9711,
-      "bne_id": 0.9476,
-      "citizenship": 0.9783,
-      "death_year": 0.7107,
+      "birth_year": 0.9693,
+      "bne_id": 0.9458,
+      "citizenship": 0.9765,
+      "death_year": 0.7089,
       "description": 1.0,
-      "gender": 0.9946,
+      "gender": 0.9928,
       "isni": 0.9964,
-      "language": 0.9964,
+      "language": 0.9946,
       "name_en": 0.9801,
       "name_es": 0.9439,
-      "openlibrary_id": 0.9638,
+      "openlibrary_id": 0.962,
       "pseudonym": 0.2658,
       "viaf": 1.0,
       "wikipedia_en": 0.9982,
@@ -425,8 +425,8 @@
     "lifespan_over_limit": 0
   },
   "coverage": {
-    "ambiguous": 18,
-    "ambiguous_pct": 0.0281,
+    "ambiguous": 15,
+    "ambiguous_pct": 0.0234,
     "automatic": {
       "ambiguous_pct": 0.0281,
       "by_status": {
@@ -438,38 +438,35 @@
       "not_found_pct": 0.0047
     },
     "by_source": {
-      "wikidata-alias": 48,
+      "override": 4,
+      "wikidata-alias": 49,
       "wikidata-fuzzy": 2,
-      "wikidata-label": 570
+      "wikidata-label": 568
     },
     "by_status": {
-      "ambiguous": 18,
-      "matched": 620,
-      "not_found": 3
+      "ambiguous": 15,
+      "matched": 623,
+      "not_an_author": 1,
+      "not_found": 2
     },
     "corrected": {
-      "ambiguous_pct": 0.0281,
-      "coverage": 0.9672,
-      "not_found_pct": 0.0047
+      "ambiguous_pct": 0.0234,
+      "coverage": 0.9719,
+      "not_found_pct": 0.0031
     },
-    "coverage": 0.9672,
-    "coverage_wikidata_only": 0.9672,
-    "matched": 620,
+    "coverage": 0.9719,
+    "coverage_wikidata_only": 0.9657,
+    "matched": 623,
     "multi_author_parts_by_status": {
       "matched": 2
     },
-    "not_found": 3,
-    "not_found_pct": 0.0047,
+    "not_found": 2,
+    "not_found_pct": 0.0031,
     "not_found_rows": [
       {
         "normalized_name": "Lucía Benavente Ortuño",
         "raw_name": "Lucía Benavente Ortuño",
         "seed_id": 485
-      },
-      {
-        "normalized_name": "Cide Hamete Benengeli",
-        "raw_name": "Cide Hamete Benengeli",
-        "seed_id": 527
       },
       {
         "normalized_name": "Tomás Ibarrola Sáenz",
@@ -481,8 +478,12 @@
     "secondary_pct": 0.0
   },
   "duplicates": {
-    "author_groups": 59,
+    "author_groups": 62,
     "largest": [
+      {
+        "author_id": "wd:Q5878",
+        "rows": 4
+      },
       {
         "author_id": "wd:Q892",
         "rows": 4
@@ -492,27 +493,15 @@
         "rows": 4
       },
       {
-        "author_id": "wd:Q174880",
-        "rows": 3
-      },
-      {
-        "author_id": "wd:Q298035",
-        "rows": 3
+        "author_id": "wd:Q991",
+        "rows": 4
       },
       {
         "author_id": "wd:Q35610",
         "rows": 3
       },
       {
-        "author_id": "wd:Q5878",
-        "rows": 3
-      },
-      {
         "author_id": "wd:Q7243",
-        "rows": 3
-      },
-      {
-        "author_id": "wd:Q991",
         "rows": 3
       },
       {
@@ -522,26 +511,37 @@
       {
         "author_id": "wd:Q127332",
         "rows": 2
+      },
+      {
+        "author_id": "wd:Q131333",
+        "rows": 2
+      },
+      {
+        "author_id": "wd:Q134798",
+        "rows": 2
       }
     ],
     "name_keys_with_several_authors": [],
-    "rows_in_groups": 128
+    "rows_in_groups": 134
   },
   "overrides": {
-    "applied": {},
-    "rows_decided_by_override": 0,
+    "applied": {
+      "not_an_author": 1,
+      "select": 4
+    },
+    "rows_decided_by_override": 5,
     "stale": [],
     "status_automatic_only": {
-      "ambiguous": 18,
-      "matched": 622,
+      "ambiguous": 15,
+      "matched": 621,
       "not_an_author": 8,
-      "not_found": 3
+      "not_found": 2
     },
     "status_with_overrides": {
-      "ambiguous": 18,
-      "matched": 622,
-      "not_an_author": 8,
-      "not_found": 3
+      "ambiguous": 15,
+      "matched": 625,
+      "not_an_author": 9,
+      "not_found": 2
     }
   },
   "precision": {
@@ -549,7 +549,7 @@
     "status": "pending"
   },
   "provenance": {
-    "git_sha": "f5a77357c4b42fb5bb5935554f34d05f6429312f",
+    "git_sha": "26cf203180cc522cdf564869a17c0b9c6ab2bec4",
     "http_cold_run": {
       "www.wikidata.org": {
         "cached": 48,
@@ -558,159 +558,69 @@
     },
     "http_last_run": {
       "www.wikidata.org": {
-        "cached": 2040,
+        "cached": 2711,
         "requests": 0
       }
     },
     "pipeline_version": "0.1.0",
-    "retrieved_at_max": "2026-12-17T13:18:20Z",
+    "retrieved_at_max": "2026-12-17T14:12:14Z",
     "retrieved_at_min": "2026-12-17T12:12:41Z",
-    "runs": 7
+    "runs": 12
   },
   "run_changes": {
     "by_transition": {
-      "matched -> ambiguous": 10,
-      "not_found -> ambiguous": 3,
-      "not_found -> matched": 2
+      "ambiguous -> matched": 3,
+      "matched -> matched": 1,
+      "not_found -> not_an_author": 1
     },
     "changes": [
       {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": "wd:Q312747",
-        "old_status": "matched",
-        "part_no": 0,
-        "raw_name": "Clarín",
-        "seed_id": 8
-      },
-      {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": "wd:Q5878",
-        "old_status": "matched",
-        "part_no": 0,
-        "raw_name": "Gabo",
-        "seed_id": 211
-      },
-      {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": "wd:Q991",
-        "old_status": "matched",
-        "part_no": 0,
-        "raw_name": "Dostoyevsky",
-        "seed_id": 290
-      },
-      {
-        "new_author_id": null,
-        "new_status": "ambiguous",
+        "new_author_id": "wd:Q298773",
+        "new_status": "matched",
         "old_author_id": null,
-        "old_status": "not_found",
-        "part_no": 0,
-        "raw_name": "John Williams",
-        "seed_id": 294
-      },
-      {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": "wd:Q57311",
-        "old_status": "matched",
-        "part_no": 0,
-        "raw_name": "Juan Manuel",
-        "seed_id": 327
-      },
-      {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": null,
-        "old_status": "not_found",
+        "old_status": "ambiguous",
         "part_no": 0,
         "raw_name": "Fígaro",
         "seed_id": 342
       },
       {
-        "new_author_id": null,
-        "new_status": "ambiguous",
+        "new_author_id": "wd:Q461075",
+        "new_status": "matched",
         "old_author_id": null,
-        "old_status": "not_found",
+        "old_status": "ambiguous",
         "part_no": 0,
         "raw_name": "Sapphire",
         "seed_id": 370
       },
       {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": "wd:Q243771",
-        "old_status": "matched",
-        "part_no": 0,
-        "raw_name": "Machado",
-        "seed_id": 430
-      },
-      {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": "wd:Q464264",
-        "old_status": "matched",
+        "new_author_id": "wd:Q464264",
+        "new_status": "matched",
+        "old_author_id": null,
+        "old_status": "ambiguous",
         "part_no": 0,
         "raw_name": "Rosalía",
         "seed_id": 479
       },
       {
-        "new_author_id": "wd:Q5686",
-        "new_status": "matched",
+        "new_author_id": null,
+        "new_status": "not_an_author",
         "old_author_id": null,
         "old_status": "not_found",
         "part_no": 0,
-        "raw_name": "Carlos Dickens",
-        "seed_id": 496
+        "raw_name": "Cide Hamete Benengeli",
+        "seed_id": 527
       },
       {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": "wd:Q353762",
-        "old_status": "matched",
-        "part_no": 0,
-        "raw_name": "Goytisolo",
-        "seed_id": 515
-      },
-      {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": "wd:Q59837",
-        "old_status": "matched",
-        "part_no": 0,
-        "raw_name": "Guillén",
-        "seed_id": 547
-      },
-      {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": "wd:Q127332",
-        "old_status": "matched",
-        "part_no": 0,
-        "raw_name": "Brontë",
-        "seed_id": 578
-      },
-      {
-        "new_author_id": "wd:Q692",
+        "new_author_id": "wd:Q2632474",
         "new_status": "matched",
-        "old_author_id": null,
-        "old_status": "not_found",
-        "part_no": 0,
-        "raw_name": "Guillermo Shakespeare",
-        "seed_id": 635
-      },
-      {
-        "new_author_id": null,
-        "new_status": "ambiguous",
-        "old_author_id": "wd:Q1067",
+        "old_author_id": "wd:Q298035",
         "old_status": "matched",
         "part_no": 0,
-        "raw_name": "Dante",
-        "seed_id": 645
+        "raw_name": "H. Bustos Domecq",
+        "seed_id": 529
       }
     ],
-    "run_id": 6
+    "run_id": 10
   },
   "thresholds": [
     {
@@ -758,10 +668,10 @@
       "placeholder": 5
     },
     "by_status": {
-      "ambiguous": 18,
-      "matched": 622,
-      "not_an_author": 8,
-      "not_found": 3
+      "ambiguous": 15,
+      "matched": 625,
+      "not_an_author": 9,
+      "not_found": 2
     },
     "resolutions": 651,
     "seed_names": 650,

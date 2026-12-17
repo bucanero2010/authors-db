@@ -28,36 +28,36 @@ Generado por `python -m authors_db report` a partir de `data/output/authors.db`.
 
 | Estado | Resoluciones |
 |---|---|
-| ambiguous | 18 |
-| matched | 622 |
-| not_an_author | 8 |
-| not_found | 3 |
+| ambiguous | 15 |
+| matched | 625 |
+| not_an_author | 9 |
+| not_found | 2 |
 
 ## 2. Cobertura (filas de clase `person`)
 
-- Filas: 641; emparejadas: 620 (96.7 %); solo Wikidata: 96.7 %.
-- Ambiguos: 18 (2.8 %); no encontrados: 3 (0.5 %).
+- Filas: 641; emparejadas: 623 (97.2 %); solo Wikidata: 96.6 %.
+- Ambiguos: 15 (2.3 %); no encontrados: 2 (0.3 %).
 
 | Fuente y tipo de coincidencia | Filas |
 |---|---|
-| wikidata-alias | 48 |
+| override | 4 |
+| wikidata-alias | 49 |
 | wikidata-fuzzy | 2 |
-| wikidata-label | 570 |
+| wikidata-label | 568 |
 
 No encontrados (la clasificacion se hace en `docs/not_found_triage.md`):
 
 - 'Lucía Benavente Ortuño' (fila 485)
-- 'Cide Hamete Benengeli' (fila 527)
 - 'Tomás Ibarrola Sáenz' (fila 556)
 
 Partes de filas con varios autores: {'matched': 2}.
 
 ## 3. Candidatos
 
-- Filas en `resolution_candidates`: 2426; media por resolucion: 3.73; media por ambiguo: 6.78.
+- Filas en `resolution_candidates`: 2480; media por resolucion: 3.81; media por ambiguo: 7.47.
 - Ambiguos con al menos 2 candidatos, 1 elegible y ninguno seleccionado: 100.0 %.
-- Candidatos no elegibles por motivo: {'occupation': 294, 'type': 1215}.
-- Autores con `confirmed=1`: 553; con `confirmed=0`: 28.
+- Candidatos no elegibles por motivo: {'occupation': 284, 'type': 1224}.
+- Autores con `confirmed=1`: 553; con `confirmed=0`: 21.
 
 ## 4. Precision frente a la muestra de referencia
 
@@ -67,16 +67,16 @@ Cobertura automatica frente a corregida (por overrides):
 
 | Medida | Automatica | Corregida |
 |---|---|---|
-| cobertura | 96.7 % | 96.7 % |
-| ambiguos | 2.8 % | 2.8 % |
-| no encontrados | 0.5 % | 0.5 % |
+| cobertura | 96.7 % | 97.2 % |
+| ambiguos | 2.8 % | 2.3 % |
+| no encontrados | 0.5 % | 0.3 % |
 
 ## 5. Overrides
 
-- Aplicados: {}; obsoletos: 0 [].
-- Filas decididas por override: 0.
-- Estados solo automaticos: {'ambiguous': 18, 'matched': 622, 'not_an_author': 8, 'not_found': 3}.
-- Estados con overrides (corregidos): {'ambiguous': 18, 'matched': 622, 'not_an_author': 8, 'not_found': 3}.
+- Aplicados: {'not_an_author': 1, 'select': 4}; obsoletos: 0 [].
+- Filas decididas por override: 5.
+- Estados solo automaticos: {'ambiguous': 15, 'matched': 621, 'not_an_author': 8, 'not_found': 2}.
+- Estados con overrides (corregidos): {'ambiguous': 15, 'matched': 625, 'not_an_author': 9, 'not_found': 2}.
 
 ## 6. Completitud por campo (`confirmed=1`, n=553)
 
@@ -85,36 +85,36 @@ Cobertura automatica frente a corregida (por overrides):
 | name_es | 94.4 % |
 | name_en | 98.0 % |
 | description | 100.0 % |
-| gender | 99.5 % |
-| birth_year | 97.1 % |
-| death_year | 71.1 % |
+| gender | 99.3 % |
+| birth_year | 96.9 % |
+| death_year | 70.9 % |
 | wikipedia_es | 96.8 % |
 | wikipedia_en | 99.8 % |
 | viaf | 100.0 % |
 | isni | 99.6 % |
-| openlibrary_id | 96.4 % |
-| bne_id | 94.8 % |
-| citizenship | 97.8 % |
-| language | 99.6 % |
+| openlibrary_id | 96.2 % |
+| bne_id | 94.6 % |
+| citizenship | 97.7 % |
+| language | 99.5 % |
 | pseudonym | 26.6 % |
 
 Limitacion conocida: la completitud de obras notables (P800) depende de Wikidata y no se corrige.
 
 ## 7. Duplicados
 
-- Grupos de filas con el mismo `author_id`: 59 (128 filas).
+- Grupos de filas con el mismo `author_id`: 62 (134 filas).
 - `name_key` que resuelven a autores distintos: 0.
 
+  - wd:Q5878: 4 filas
   - wd:Q892: 4 filas
   - wd:Q909: 4 filas
-  - wd:Q174880: 3 filas
-  - wd:Q298035: 3 filas
+  - wd:Q991: 4 filas
   - wd:Q35610: 3 filas
-  - wd:Q5878: 3 filas
   - wd:Q7243: 3 filas
-  - wd:Q991: 3 filas
   - wd:Q12706: 2 filas
   - wd:Q127332: 2 filas
+  - wd:Q131333: 2 filas
+  - wd:Q134798: 2 filas
 
 
 ## 8. Consistencia
@@ -154,29 +154,19 @@ Ejemplos de conflictos de fecha (todos los valores no descartados):
 
 ## 9. Procedencia
 
-- `git_sha` de la ultima ejecucion: f5a77357c4b42fb5bb5935554f34d05f6429312f; version: 0.1.0.
-- `retrieved_at`: de 2026-12-17T12:12:41Z a 2026-12-17T13:18:20Z.
-- Peticiones frente a respuestas cacheadas (ultima ejecucion): {'www.wikidata.org': {'cached': 2040, 'requests': 0}}.
+- `git_sha` de la ultima ejecucion: 26cf203180cc522cdf564869a17c0b9c6ab2bec4; version: 0.1.0.
+- `retrieved_at`: de 2026-12-17T12:12:41Z a 2026-12-17T14:12:14Z.
+- Peticiones frente a respuestas cacheadas (ultima ejecucion): {'www.wikidata.org': {'cached': 2711, 'requests': 0}}.
 - Ejecucion en frio (la de mas peticiones): {'www.wikidata.org': {'cached': 48, 'requests': 1891}}.
 
 ## 10. Cambios respecto a la ejecucion anterior
 
-Filas cuyo estado o `author_id` cambio (ejecucion 6): 15. Transiciones: {'matched -> ambiguous': 10, 'not_found -> ambiguous': 3, 'not_found -> matched': 2}.
+Filas cuyo estado o `author_id` cambio (ejecucion 10): 5. Transiciones: {'ambiguous -> matched': 3, 'matched -> matched': 1, 'not_found -> not_an_author': 1}.
 
 | seed_id | nombre | estado antes | estado ahora | author_id antes | author_id ahora |
 |---|---|---|---|---|---|
-| 8 | Clarín | matched | ambiguous | wd:Q312747 |  |
-| 211 | Gabo | matched | ambiguous | wd:Q5878 |  |
-| 290 | Dostoyevsky | matched | ambiguous | wd:Q991 |  |
-| 294 | John Williams | not_found | ambiguous |  |  |
-| 327 | Juan Manuel | matched | ambiguous | wd:Q57311 |  |
-| 342 | Fígaro | not_found | ambiguous |  |  |
-| 370 | Sapphire | not_found | ambiguous |  |  |
-| 430 | Machado | matched | ambiguous | wd:Q243771 |  |
-| 479 | Rosalía | matched | ambiguous | wd:Q464264 |  |
-| 496 | Carlos Dickens | not_found | matched |  | wd:Q5686 |
-| 515 | Goytisolo | matched | ambiguous | wd:Q353762 |  |
-| 547 | Guillén | matched | ambiguous | wd:Q59837 |  |
-| 578 | Brontë | matched | ambiguous | wd:Q127332 |  |
-| 635 | Guillermo Shakespeare | not_found | matched |  | wd:Q692 |
-| 645 | Dante | matched | ambiguous | wd:Q1067 |  |
+| 342 | Fígaro | ambiguous | matched |  | wd:Q298773 |
+| 370 | Sapphire | ambiguous | matched |  | wd:Q461075 |
+| 479 | Rosalía | ambiguous | matched |  | wd:Q464264 |
+| 527 | Cide Hamete Benengeli | not_found | not_an_author |  |  |
+| 529 | H. Bustos Domecq | matched | matched | wd:Q298035 | wd:Q2632474 |
