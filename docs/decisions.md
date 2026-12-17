@@ -103,3 +103,40 @@ Comprobado el 2026-12-17 con Python 3.12.10: `python -m venv <directorio fuera d
 Nota para el README: **ejecutar siempre desde la raíz del repositorio**. `requirements.txt`
 termina en `-e .`, de modo que instala también el paquete `authors_db` en modo editable y no hace
 falta tocar `PYTHONPATH`.
+
+## Iteración 3 (delta v3.2)
+
+Cambios de reglas (commits 15-17) y overrides revisados (commit 18).
+
+- **Precedencia exacta.** Un T1 (etiqueta exacta) o T2 (alias exacto) único gana a rivales
+  difusos (T3). Así Gabo (Q5878), Clarín (Q312747) y Dostoyevsky (Q991) se resuelven por reglas.
+  Los apodos entre comillas «X» cuentan como alias. Juan Manuel sigue ambiguo (solo hay
+  coincidencias difusas).
+- **Búsqueda ampliada.** Si una consulta tiene muchos homónimos (>= 3 elegibles) se repite con
+  límite 20. Santa Teresa queda ambigua y entre los candidatos aparece Teresa de Lisieux (Q181715).
+- **Márgenes de notoriedad por nivel**: T1 de varias palabras 2x, T2 (alias) 5x, T1 de una
+  palabra 10x; T3 nunca se decide por margen. El ratio observado se guarda en `reason_detail`.
+  En T1 solo compiten rivales del mismo nivel; en T2 compiten todos los elegibles.
+  Los márgenes no se ajustaron mirando la salida de la semilla.
+- **Excepción de una palabra**: Voltaire, Petrarca, Eurípides, Safo (Sappho) y Heródoto se aceptan
+  por margen T1 >= 10x (todos con ratio >= 12.9). El test de contrato comprueba el ratio mínimo
+  por nivel en lugar de limitar el número de casos.
+- **Efecto colateral aceptado**: la búsqueda ampliada añade homónimos elegibles y deja ambiguos a
+  Thomas Mann (ratio 1.4) y Ma Jian (ratio 1.2); es más honesto que antes.
+- **Overrides (5, todos no redundantes, con `reason` y `reviewed_at`)**: Fígaro -> Larra
+  (Q298773), Sapphire -> Q461075, Rosalía -> Q464264, H. Bustos Domecq -> Q2632474 (las reglas
+  elegían a Bioy Casares, Q298035, porque ambos solo tienen el alias) y Cide Hamete Benengeli ->
+  `not_an_author` (personaje ficticio). QIDs verificados contra Wikidata.
+- **Sin override a propósito**: Dante, Brontë, Machado, Guillén, Goytisolo, Juan Manuel,
+  Shelley, John Gardner, Michael Jackson, John Williams y Mary Wollstonecraft Godwin.
+  Juan Ruiz se resuelve por reglas (etiqueta única elegible), no queda ambiguo.
+- **Informe**: las cifras automáticas se calculan con `rules_status` (estado previo a los
+  overrides); corregido: cobertura 97.2 %, ambiguos 2.3 %, no encontrados 0.3 %.
+
+## Limitaciones conocidas
+
+- La muestra de referencia no está validada por una persona; no se publica precisión.
+- Los márgenes de notoriedad usan sitelinks como proxy y pueden fallar en autores poco enlazados.
+- Los homónimos de una sola palabra siguen ambiguos por diseño (Dante, Machado...).
+- Una consulta ampliada puede convertir en ambiguo un caso antes resuelto (Thomas Mann, Ma Jian).
+- Triage de no encontrados, obras, CI y README quedan fuera de esta iteración.
