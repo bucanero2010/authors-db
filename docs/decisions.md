@@ -41,3 +41,19 @@ sobre todo, las **desviaciones respecto al plan** detectadas al implementarlo.
 - **Fechas.** Con precisión inferior a un año (década, siglo) se guarda la fecha truncada a
   ese año con su precisión, pero `*_year` queda vacío para no presentar como exacto algo que
   no lo es.
+- **Ambiguo con un solo elegible.** El plan exige que todo ambiguo tenga al menos 2
+  candidatos elegibles. Si la regla del homónimo no elegible mucho más notable (o la de años)
+  se activa pero solo hay 1 candidato elegible en total, no hay nada que revisar entre
+  autores y la fila queda `not_found` (con el motivo en `resolutions.reason`) en lugar de
+  `ambiguous`. Afecta a "John Williams", "Fígaro" y "Sapphire".
+- **Ocupación "diarista".** `Q18939491` se añade a las ocupaciones de escritura: sin ella
+  Ana Frank se rechazaba por ocupación. Verificado contra Wikidata.
+- **Consulta a la caché.** `requests-cache` con `only_if_cached=True` devolvía 504 para
+  entradas que sí existían. El cliente consulta ahora la caché directamente por su clave, de
+  modo que la segunda ejecución hace 0 peticiones y `--offline` funciona.
+- **Etiquetas de países, lenguas y géneros.** Se piden con `wbgetentities` (`props=labels`) en
+  lotes de 50 tras resolver todas las filas; `es` con respaldo en `en`.
+- **Coincidencias que el plan esperaba y no se dan solas.** "Mary Wollstonecraft Godwin"
+  queda `ambiguous` (ver arriba). "Machado" se resuelve a Antonio Machado (alias, con margen
+  de notoriedad) y "Juan Ruiz" al Arcipreste de Hita por *label*; el plan los listaba entre los
+  ambiguos posibles. No se fuerza nada: se señalan en la muestra de referencia propuesta.

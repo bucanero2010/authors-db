@@ -58,15 +58,22 @@ def test_equal_zero_sitelinks_is_ambiguous():
 
 
 def test_non_eligible_notable_namesake_makes_ambiguous():
-    d = decide([cand("Q1", sitelinks=10), cand("Q2", sitelinks=30, eligible=False)])
+    base = [cand("Q1", sitelinks=10), cand("Q3", tier=T3_FUZZY, sitelinks=2)]
+    d = decide([*base, cand("Q2", sitelinks=30, eligible=False)])
     assert d.status == AMBIGUOUS
-    d = decide([cand("Q1", sitelinks=10), cand("Q2", sitelinks=29, eligible=False)])
+    d = decide([*base, cand("Q2", sitelinks=29, eligible=False)])
     assert d.status == MATCHED
+
+
+def test_single_eligible_with_notable_namesake_is_not_found_not_ambiguous():
+    d = decide([cand("Q1", sitelinks=10), cand("Q2", sitelinks=300, eligible=False)])
+    assert d.status == NOT_FOUND
+    assert "only one eligible" in d.reason
 
 
 def test_seed_years_must_agree():
     ok = decide([cand("Q1", birth=1802, death=1870)], (1802, 1870))
-    bad = decide([cand("Q1", birth=1824, death=1895)], (1802, 1870))
+    bad = decide([cand("Q1", birth=1824, death=1895), cand("Q2", sitelinks=1)], (1802, 1870))
     assert ok.status == MATCHED
     assert bad.status == AMBIGUOUS
 

@@ -95,10 +95,15 @@ class HttpClient:
         created = getattr(response, "created_at", None) or datetime.now(UTC)
         self.last_fetched_at = created.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    def _lookup(self, url: str, params: dict[str, Any] | None) -> Any:
+        """Cached response for this request, or None. Never touches the network."""
+        prepared = self.session.prepare_request(requests.Request("GET", url, params=params))
+        return self.session.cache.get_response(self.session.cache.create_key(prepared))
+
     def get_json(self, url: str, params: dict[str, Any] | None = None) -> Any:
         host = urlparse(url).netloc
-        cached = self.session.get(url, params=params, only_if_cached=True, timeout=60)
-        if getattr(cached, "from_cache", False) and cached.status_code == 200:
+        cached = self._lookup(url, params)
+        if cached is not None and cached.status_code == 200:
             self.stats[host]["cached"] += 1
             self._stamp(cached)
             return cached.json()

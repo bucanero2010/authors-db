@@ -119,6 +119,7 @@ WRITING_OCCUPATIONS = {
     "Q12144794": "prose writer",
     "Q11774156": "memoirist",
     "Q1086863": "columnist",
+    "Q18939491": "diarist",
 }
 
 # Properties kept from each Wikidata entity (the rest of the claims are dropped).
@@ -144,3 +145,16 @@ GENDERS = {"Q6581097": "male", "Q6581072": "female"}  # others: label from Wikid
 CALENDARS = {"Q1985727": "gregorian", "Q1985786": "julian"}
 ENTITY_TYPES = {HUMAN: "human", **{q: n.replace(" ", "_") for q, n in PSEUDONYM_TYPES.items()}}
 SITE_URLS = {"eswiki": "https://es.wikipedia.org/wiki/", "enwiki": "https://en.wikipedia.org/wiki/"}
+
+# Quality report
+GOLD_PATH = ROOT / "data" / "input" / "gold_sample.csv"
+REPORT_PATH = OUTPUT_DIR / "quality_report.md"
+METRICS_PATH = OUTPUT_DIR / "metrics.json"
+THRESHOLDS = {
+    "wikidata_coverage_min": 0.90,
+    "ambiguous_max": 0.05,
+    "not_found_max": 0.03,
+    "precision_min": 0.95,
+    "secondary_sources_max": 0.02,
+}
+MAX_LIFESPAN_YEARS = 110

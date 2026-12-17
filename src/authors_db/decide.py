@@ -88,7 +88,13 @@ def decide(
         if consistent:
             pool = consistent
 
+    eligible_count = sum(c.eligible for c in candidates)
+
     def ambiguous(reason: str) -> Decision:
+        # An ambiguous row must offer at least two eligible candidates to choose from. With
+        # a single one there is nothing to review, so the row stays unresolved instead.
+        if eligible_count < 2:
+            return Decision(NOT_FOUND, reason=f"{reason}; only one eligible candidate", **base)
         return Decision(AMBIGUOUS, source=pool[0].source, reason=reason, **base)
 
     if len(pool) > 1:
