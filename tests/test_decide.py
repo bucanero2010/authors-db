@@ -455,3 +455,46 @@ def test_notable_ineligible_homonym_goes_to_review(wikidata, name):
     assert len(d.candidates) >= 2
     assert any(c.eligible for c in d.candidates)
     assert any(not c.eligible and c.match_type == "label" for c in d.candidates)
+
+
+# --- A6: given-name exonym fallback ---------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("raw", "qid"), [("Carlos Dickens", "Q5686"), ("Guillermo Shakespeare", "Q692")]
+)
+def test_given_name_variant_resolves_translated_names(wikidata, raw, qid):
+    out = chain.resolve_row(seed.parse_name(1, raw), [wikidata])
+    d = out[0].decision
+    assert (d.status, d.selected.external_id) == (MATCHED, qid)
+    assert d.reason == "given_name_variant"
+    assert d.confidence == "medium"
+    assert d.match_type == "alias"  # never better than T2
+    assert out[0].name == raw  # the name as given is preserved
+
+
+def test_variant_is_not_used_when_the_name_already_matches(wikidata, fixture_http):
+    fixture_http.requested.clear()
+    out = chain.resolve_row(seed.parse_name(1, "Carlos Fuentes"), [wikidata])
+    assert out[0].decision.reason != "given_name_variant"
+    assert out[0].decision.selected.external_id == "Q154691"
+    assert not any("Charles Fuentes" in k for k in fixture_http.requested)
+
+
+def test_given_name_variants_dictionary():
+    assert chain.given_name_variants("Carlos Dickens") == ["Charles Dickens"]
+    assert chain.given_name_variants("Juan Jacobo Rousseau") == ["Jean-Jacques Rousseau"]
+    assert chain.given_name_variants("León Tolstói") == ["Leo Tolstói", "Lev Tolstói"]
+    assert chain.given_name_variants("Carlos") == []
+    assert chain.given_name_variants("Dante Alighieri") == []
+
+
+def test_variant_that_does_not_match_leaves_not_found():
+    class Empty:
+        source = "wikidata"
+
+        def candidates(self, name):
+            return []
+
+    decision, _ = chain.resolve_name("Carlos Nadie", None, [Empty()])
+    assert decision.status == NOT_FOUND

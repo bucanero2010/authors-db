@@ -7,13 +7,15 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from authors_db import config, seed
 from authors_db import overrides as ov
-from authors_db import seed
-from authors_db.candidates.base import Candidate, CandidateGenerator
+from authors_db.candidates.base import T1_LABEL, T2_ALIAS, Candidate, CandidateGenerator
 from authors_db.decide import (
     AMBIGUOUS,
+    GIVEN_NAME_VARIANT,
     HIGH,
     MATCHED,
+    MEDIUM,
     NO_CANDIDATES,
     NOT_AN_AUTHOR,
     NOT_FOUND,
@@ -130,6 +132,36 @@ def apply_override(
     return decision, applied
 
 
+def given_name_variants(name: str) -> list[str]:
+    """Name with its leading Spanish given name replaced by its original/English forms."""
+    tokens = name.split()
+    keys = [seed.name_key(t) for t in tokens]
+    variants = []
+    for size in (2, 1):  # "Juan Jacobo" before "Juan"
+        if len(tokens) > size and " ".join(keys[:size]) in config.GIVEN_NAME_EXONYMS:
+            for exonym in config.GIVEN_NAME_EXONYMS[" ".join(keys[:size])]:
+                variants.append(" ".join([exonym, *tokens[size:]]))
+            break
+    return variants
+
+
+def _variant_decision(
+    name: str, hint_years, generators: Sequence[CandidateGenerator]
+) -> tuple[Decision, list[Candidate]] | None:
+    """Retry with exonym given names. Accepted only as a T1/T2 match, capped at T2/medium."""
+    for variant in given_name_variants(name):
+        for generator in generators:
+            candidates = generator.candidates(variant)
+            decision = decide(candidates, hint_years, single_token=False)
+            if decision.status == MATCHED and decision.match_type in (T1_LABEL, T2_ALIAS):
+                decision.match_type = T2_ALIAS
+                decision.confidence = MEDIUM
+                decision.reason = GIVEN_NAME_VARIANT
+                decision.detail = f"matched via given-name variant {variant!r}"
+                return decision, candidates
+    return None
+
+
 def resolve_name(
     name: str,
     hint_years,
@@ -148,6 +180,10 @@ def resolve_name(
             return decision, candidates
         if not all_candidates:
             last, all_candidates = decision, candidates
+    if last.status == NOT_FOUND and last.n_eligible_found == 0:
+        variant = _variant_decision(name, hint_years, generators)
+        if variant is not None:
+            return variant
     return last, all_candidates
 
 

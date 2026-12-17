@@ -57,3 +57,39 @@ sobre todo, las **desviaciones respecto al plan** detectadas al implementarlo.
   queda `ambiguous` (ver arriba). "Machado" se resuelve a Antonio Machado (alias, con margen
   de notoriedad) y "Juan Ruiz" al Arcipreste de Hita por *label*; el plan los listaba entre los
   ambiguos posibles. No se fuerza nada: se señalan en la muestra de referencia propuesta.
+
+## Iteración 2 (delta v3.1)
+
+- **Candidatos guardados (A1).** Se guardan todos los elegibles con coincidencia de nombre
+  (ordenados primero) y como máximo 3 no elegibles, los de etiqueta exacta antes. Los candidatos
+  sin coincidencia de nombre (resultados de búsqueda por descripción) ya no se guardan.
+  `resolutions.n_eligible_found` cuenta los elegibles guardados. Las consultas de una palabra
+  buscan con `limit=20` y, además, siempre con la búsqueda CirrusSearch restringida a tipos
+  elegibles (si no, "Machado" no devuelve a Manuel Machado, tapado por lugares y obras).
+- **Reglas (A2, A3, A4).** T3 no usa margen de notoriedad: varios T3 son `ambiguous`
+  (`fuzzy_subset` si alguno es un nombre parcial). Una palabra suelta solo se acepta con T1
+  único (`unique_label`) o T2 único sin otros elegibles en T2/T3 (`unique_alias`, `medium`).
+  `resolutions.reason` es ahora un código (el texto libre pasó a `reason_detail`). Se añaden tres
+  códigos al listado del delta: `unique_fuzzy` (un único T3 aceptado, `medium`),
+  `seed_class_not_author` (marcadores, organizaciones y fila vacía) y el ya previsto `override`.
+- **Desviación: margen de 10x para una palabra en T1.** "Voltaire" tiene dos elegibles con
+  etiqueta exacta (el escritor, 259 *sitelinks*, y el músico Aurelio Voltaire, 20, por ser
+  guionista). Con "T1 único" estricto quedaría `ambiguous`, contra el test de regresión pedido.
+  Se acepta solo si el primero tiene al menos 10x los *sitelinks* del segundo
+  (`notability_margin`, `medium`). Es la única excepción a "una palabra, sin margen".
+- **Resultados que las reglas dan y el delta no esperaba.** "Dostoyevsky" (T2 con parientes
+  elegibles en T3) y "Santa Teresa" (un único alias, Teresa de Jesús) no se resuelven como
+  esperaba el plan v3/delta: la primera pasa a `ambiguous` por ser de una palabra; la segunda
+  es `matched` (alias único, los demás homónimos son lugares no elegibles). "H. Bustos Domecq"
+  es alias exacto de dos elegibles (Honorio Bustos Domecq, Q2632474, y Bioy Casares, Q298035)
+  y el margen de notoriedad elige a Bioy Casares: es un falso positivo conocido que necesita
+  override (A10). Q2632474 ya es elegible: su P31 es seudónimo colectivo (`Q16017119`), por lo
+  que A7 no requiere cambios en `config.py`.
+- **Variantes de nombre de pila (A6).** Diccionario `GIVEN_NAME_EXONYMS` de 14 entradas, usado
+  solo cuando la consulta tal cual no da ningún elegible. El resultado es como mucho T2, con
+  confianza `medium` y `reason='given_name_variant'`. Sesgo: sale de los casos de la semilla
+  (Carlos Dickens, Guillermo Shakespeare, Juan Jacobo Rousseau...), no cubre apellidos ni
+  transliteraciones, y puede probar variantes inútiles ("Tomás" -> "Thomas") sin resultado.
+- **Limitaciones aceptadas.** Una palabra suelta en T3 va a revisión (más carga manual); los
+  ambiguos se dejan sin resolver a propósito; las métricas automáticas pueden empeorar porque
+  ahora miden mejor.

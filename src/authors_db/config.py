@@ -162,3 +162,24 @@ THRESHOLDS = {
     "secondary_sources_max": 0.02,
 }
 MAX_LIFESPAN_YEARS = 110
+
+# Spanish given names (as written in the seed) -> original/English forms, used only when the
+# query as written yields no eligible candidate. Keys are name keys (no accents). The list is
+# small and comes from the seed itself (e.g. "Carlos Dickens", "Guillermo Shakespeare"); it is
+# biased towards that data and does not cover surnames or transliterations.
+GIVEN_NAME_EXONYMS = {
+    "carlos": ("Charles",),
+    "guillermo": ("William",),
+    "julio": ("Jules",),
+    "leon": ("Leo", "Lev"),
+    "maximo": ("Maxim",),
+    "anton": ("Anton",),
+    "juan jacobo": ("Jean-Jacques",),
+    "raimundo": ("Ramon",),
+    "jorge": ("George",),
+    "alejandro": ("Alexander",),
+    "enrique": ("Henry",),
+    "eduardo": ("Edward",),
+    "ricardo": ("Richard",),
+    "tomas": ("Thomas",),
+}
