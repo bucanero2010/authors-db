@@ -26,7 +26,7 @@ def cand(
 
 
 def run(wikidata, name, hint=None):
-    return decide(wikidata.candidates(name), hint)
+    return decide(wikidata.candidates(name), hint, len(name.split()) == 1)
 
 
 # --- pure rules ---------------------------------------------------------------------------
@@ -68,7 +68,7 @@ def test_non_eligible_notable_namesake_makes_ambiguous():
 def test_single_eligible_with_notable_namesake_is_not_found_not_ambiguous():
     d = decide([cand("Q1", sitelinks=10), cand("Q2", sitelinks=300, eligible=False)])
     assert d.status == NOT_FOUND
-    assert "only one eligible" in d.reason
+    assert "only one eligible" in d.detail
 
 
 def test_seed_years_must_agree():
@@ -135,6 +135,63 @@ def test_margin_uses_every_eligible_candidate_not_a_truncated_set():
     assert decide(cands).status == AMBIGUOUS
 
 
+# --- A2/A3/A4: fuzzy and single-token rules, reasons -------------------------------------------
+
+
+def test_reason_codes_for_plain_cases():
+    assert decide([cand("Q1")]).reason == "unique_label"
+    assert decide([cand("Q1", tier="alias")]).reason == "unique_alias"
+    assert decide([cand("Q1", tier=T3_FUZZY)]).reason == "unique_fuzzy"
+    assert decide([]).reason == "no_candidates"
+    assert (
+        decide([cand("Q1", sitelinks=20), cand("Q2", sitelinks=10)]).reason == "notability_margin"
+    )
+    assert decide([cand("Q1", sitelinks=5), cand("Q2", sitelinks=5)]).reason == "multiple_eligible"
+
+
+def test_notability_margin_is_always_medium():
+    d = decide([cand("Q1", sitelinks=100), cand("Q2", sitelinks=10)])
+    assert (d.status, d.reason, d.confidence) == (MATCHED, "notability_margin", "medium")
+
+
+def test_fuzzy_never_uses_the_margin():
+    d = decide([cand("Q1", tier=T3_FUZZY, sitelinks=500), cand("Q2", tier=T3_FUZZY, sitelinks=1)])
+    assert d.status == AMBIGUOUS
+
+
+def test_fuzzy_subset_candidates_go_to_review():
+    a = cand("Q1", tier=T3_FUZZY, sitelinks=90)
+    b = cand("Q2", tier=T3_FUZZY, sitelinks=3)
+    a.fuzzy_subset = True
+    d = decide([a, b])
+    assert (d.status, d.reason) == (AMBIGUOUS, "fuzzy_subset")
+
+
+def test_single_word_fuzzy_is_always_ambiguous():
+    d = decide([cand("Q1", tier=T3_FUZZY)], single_token=True)
+    assert (d.status, d.reason) == (AMBIGUOUS, "single_token_nonunique")
+
+
+def test_single_word_unique_label_and_alias():
+    assert decide([cand("Q1")], single_token=True).confidence == "high"
+    alias = decide([cand("Q1", tier="alias")], single_token=True)
+    assert (alias.status, alias.confidence, alias.reason) == (MATCHED, "medium", "unique_alias")
+
+
+def test_single_word_alias_with_another_tier_is_ambiguous():
+    d = decide([cand("Q1", tier="alias"), cand("Q2", tier=T3_FUZZY)], single_token=True)
+    assert d.status == AMBIGUOUS
+
+
+def test_single_word_nonunique_needs_a_huge_margin():
+    assert (
+        decide([cand("Q1", sitelinks=30), cand("Q2", sitelinks=10)], single_token=True).status
+        == AMBIGUOUS
+    )
+    big = decide([cand("Q1", sitelinks=100), cand("Q2", sitelinks=10)], single_token=True)
+    assert (big.status, big.reason, big.confidence) == (MATCHED, "notability_margin", "medium")
+
+
 # --- recorded cases (no network) ---------------------------------------------------------
 
 
@@ -145,7 +202,6 @@ def test_margin_uses_every_eligible_candidate_not_a_truncated_set():
         ("J. D. Robb", "Q231356"),
         ("Фёдор Достоевский", "Q991"),
         ("Fiódor Dostoievski", "Q991"),
-        ("Dostoyevsky", "Q991"),
         ("Lucila Godoy Alcayaga", "Q80871"),
         ("Encarnación Aragoneses", "Q5359012"),
         ("Ellery Queen", "Q586362"),
@@ -330,3 +386,60 @@ def test_load_overrides(tmp_path):
     path.write_text("name_key,action,qid,reason,reviewed_at\nx,bogus,,r,d\n", encoding="utf-8")
     with pytest.raises(ValueError):
         ov.load_overrides(path)
+
+
+def run1(wikidata, name):
+    return decide(wikidata.candidates(name), None, len(name.split()) == 1)
+
+
+@pytest.mark.parametrize("name", ["Juan Manuel", "Rosalía", "Dante", "Brontë", "Guillén",
+                                  "Goytisolo", "Machado", "Shelley"])  # fmt: skip
+def test_ambiguous_one_word_and_partial_names(wikidata, name):
+    d = run1(wikidata, name)
+    assert d.status == AMBIGUOUS
+    assert d.selected is None
+    assert any(c.eligible for c in d.candidates)
+
+
+def test_juan_manuel_keeps_juan_manuel_santos_unselected(wikidata):
+    d = run1(wikidata, "Juan Manuel")
+    assert "Q57311" in {c.external_id for c in d.candidates}
+    assert d.selected is None
+
+
+def test_machado_keeps_antonio_and_manuel_machado(wikidata):
+    d = run1(wikidata, "Machado")
+    ids = {c.external_id for c in d.candidates if c.eligible}
+    assert "Q243771" in ids  # Antonio Machado
+    assert any(c.label and "Manuel Machado" in c.label for c in d.candidates)
+
+
+def test_bronte_with_ineligible_candidates_ahead_keeps_all_eligible(wikidata):
+    found = wikidata.candidates("Brontë")
+    d = decide(found, None, True)
+    eligible_found = [c for c in found if c.eligible and c.tier is not None]
+    assert d.status == AMBIGUOUS
+    assert len([c for c in d.candidates if c.eligible]) == len(eligible_found) >= 3
+    assert len([c for c in d.candidates if not c.eligible]) <= 3
+
+
+@pytest.mark.parametrize(
+    ("name", "qid"), [("Voltaire", "Q9068"), ("Stendhal", "Q502"), ("Molière", "Q687")]
+)
+def test_french_one_word_pen_names_stay_matched(wikidata, name, qid):
+    d = run1(wikidata, name)
+    assert (d.status, d.selected.external_id) == (MATCHED, qid)
+    assert d.reason in ("unique_label", "notability_margin")
+    assert d.confidence in ("high", "medium")
+
+
+def test_stendhal_and_moliere_are_unique_label(wikidata):
+    assert run1(wikidata, "Stendhal").reason == "unique_label"
+    assert run1(wikidata, "Molière").reason == "unique_label"
+
+
+def test_dostoyevsky_one_word_alias_goes_to_review(wikidata):
+    # Q991 is the only exact alias but relatives with the same surname are also eligible.
+    d = run(wikidata, "Dostoyevsky")
+    assert (d.status, d.reason) == (AMBIGUOUS, "single_token_nonunique")
+    assert "Q991" in {c.external_id for c in d.candidates}

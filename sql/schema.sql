@@ -55,7 +55,11 @@ CREATE TABLE IF NOT EXISTS resolutions (
     n_eligible_found INTEGER NOT NULL DEFAULT 0,
     pipeline_version TEXT NOT NULL,
     name             TEXT,
-    reason           TEXT,
+    reason           TEXT NOT NULL CHECK (reason IN ('unique_label', 'unique_alias',
+        'unique_fuzzy', 'notability_margin', 'given_name_variant', 'multiple_eligible',
+        'single_token_nonunique', 'fuzzy_subset', 'notable_ineligible_homonym',
+        'year_hint_mismatch', 'no_candidates', 'override', 'seed_class_not_author')),
+    reason_detail    TEXT,
     PRIMARY KEY (seed_id, part_no)
 );
 

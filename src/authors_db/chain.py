@@ -14,8 +14,11 @@ from authors_db.decide import (
     AMBIGUOUS,
     HIGH,
     MATCHED,
+    NO_CANDIDATES,
     NOT_AN_AUTHOR,
     NOT_FOUND,
+    OVERRIDE,
+    SEED_CLASS_NOT_AUTHOR,
     Decision,
     decide,
     stored_candidates,
@@ -43,7 +46,7 @@ class OverrideReport:
 
 
 def _not_an_author(reason: str) -> Decision:
-    return Decision(NOT_AN_AUTHOR, reason=reason)
+    return Decision(NOT_AN_AUTHOR, SEED_CLASS_NOT_AUTHOR, detail=reason)
 
 
 def _lookup_selected(
@@ -65,6 +68,7 @@ def apply_override(
     decision: Decision,
     candidates: list[Candidate],
     hint_years,
+    single_token: bool,
     override_list: list[ov.Override],
     generators: Sequence[CandidateGenerator],
     name: str,
@@ -78,7 +82,7 @@ def apply_override(
         for qid in sorted(rejected - present):
             report.stale.append(f"reject {qid}: not among the candidates")
         candidates = [c for c in candidates if c.external_id not in rejected]
-        decision = decide(candidates, hint_years)
+        decision = decide(candidates, hint_years, single_token)
         for o in override_list:
             if o.action == ov.REJECT and o.qid in present:
                 report.applied[ov.REJECT] += 1
@@ -90,7 +94,8 @@ def apply_override(
             return (
                 Decision(
                     NOT_AN_AUTHOR,
-                    reason=o.reason,
+                    OVERRIDE,
+                    detail=o.reason,
                     decided_by="override",
                     candidates=decision.candidates,
                     n_candidates=decision.n_candidates,
@@ -109,13 +114,15 @@ def apply_override(
             return (
                 Decision(
                     MATCHED,
+                    OVERRIDE,
                     selected=target,
                     source="override",
                     match_type="override",
                     confidence=HIGH,
                     candidates=shown,
                     n_candidates=max(decision.n_candidates, len(shown)),
-                    reason=o.reason,
+                    n_eligible_found=decision.n_eligible_found,
+                    detail=o.reason,
                     decided_by="override",
                 ),
                 o,
@@ -129,11 +136,12 @@ def resolve_name(
     generators: Sequence[CandidateGenerator],
 ) -> tuple[Decision, list[Candidate]]:
     """Run the chain for one name. An ambiguous row never falls through to a later source."""
-    last = Decision(NOT_FOUND, reason="no sources")
+    last = Decision(NOT_FOUND, NO_CANDIDATES, detail="no sources")
     all_candidates: list[Candidate] = []
+    single_token = len(seed.name_key(name).split()) == 1
     for generator in generators:
         candidates = generator.candidates(name)
-        decision = decide(candidates, hint_years)
+        decision = decide(candidates, hint_years, single_token)
         if decision.status in (MATCHED, AMBIGUOUS):
             if decision.selected and generator.source in LOW_CONFIDENCE_SOURCES:
                 decision.confidence = "low"
@@ -172,6 +180,7 @@ def resolve_row(
                 decision,
                 candidates,
                 unit.hint_years,
+                len(unit.name_key.split()) == 1,
                 overrides[unit.name_key],
                 generators,
                 unit.normalized_name,

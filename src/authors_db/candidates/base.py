@@ -32,6 +32,7 @@ class Candidate:
     instance_of: tuple[str, ...] = ()
     occupations: tuple[str, ...] = ()
     revision: int | None = None
+    fuzzy_subset: bool = False  # T3 only: the query is a strict subset of the matched name
     entity: dict = field(default_factory=dict, repr=False, compare=False)
 
     @property

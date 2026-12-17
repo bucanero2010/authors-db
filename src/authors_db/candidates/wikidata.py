@@ -76,20 +76,32 @@ def match_tier(query_key: str, labels: list[str], aliases: list[str]) -> tuple[s
         return base.T1_LABEL, 100.0
     if query_key in alias_keys:
         return base.T2_ALIAS, 100.0
-    query_tokens = set(query_key.split())
-    best = max(
-        (
-            fuzz.token_set_ratio(query_key, key)
-            for key in label_keys | alias_keys
-            # token_set_ratio is 100 whenever one side's tokens contain the other's. A shorter
-            # alias contained in the query ("Cela" for "Cela Conde") does not identify it.
-            if key and not set(key.split()) < query_tokens
-        ),
-        default=0.0,
-    )
+    best, _ = _best_fuzzy(query_key, label_keys | alias_keys)
     if best >= config.FUZZY_THRESHOLD:
         return base.T3_FUZZY, float(best)
     return None, float(best)
+
+
+def _best_fuzzy(query_key: str, keys: set[str]) -> tuple[float, str | None]:
+    """Best token_set_ratio and the name that produced it."""
+    query_tokens = set(query_key.split())
+    best, best_key = 0.0, None
+    for key in sorted(keys):
+        # token_set_ratio is 100 whenever one side's tokens contain the other's. A shorter
+        # alias contained in the query ("Cela" for "Cela Conde") does not identify it.
+        if not key or set(key.split()) < query_tokens:
+            continue
+        score = fuzz.token_set_ratio(query_key, key)
+        if score > best:
+            best, best_key = score, key
+    return float(best), best_key
+
+
+def is_strict_subset(query_key: str, labels: list[str], aliases: list[str]) -> bool:
+    """True when the best fuzzy name contains every query token plus more ("Machado" ->
+    "Antonio Machado"): a partial name, not an identification."""
+    _, key = _best_fuzzy(query_key, {name_key(x) for x in (*labels, *aliases)})
+    return key is not None and set(query_key.split()) < set(key.split())
 
 
 def search_tier(query_key: str, hit: dict) -> str | None:
@@ -148,14 +160,14 @@ class WikidataGenerator:
         )
         return data.get("search", [])
 
-    def _fallback_search(self, name: str) -> list[str]:
+    def _fallback_search(self, name: str, limit: int = config.SEARCH_LIMIT) -> list[str]:
         types = "|".join(f"P31={q}" for q in sorted(config.ELIGIBLE_TYPES))
         data = self._api(
             action="query",
             list="search",
             srsearch=f"{name} haswbstatement:{types}",
             srnamespace=0,
-            srlimit=config.SEARCH_LIMIT,
+            srlimit=limit,
         )
         return [hit["title"] for hit in data.get("query", {}).get("search", [])]
 
@@ -221,6 +233,7 @@ class WikidataGenerator:
             instance_of=item_ids(entity, "P31"),
             occupations=item_ids(entity, "P106"),
             revision=entity.get("lastrevid"),
+            fuzzy_subset=tier == base.T3_FUZZY and is_strict_subset(query_key, labels, aliases),
             entity=entity,
         )
 
@@ -269,8 +282,11 @@ class WikidataGenerator:
         entities = self.fetch_entities(ordered, search_languages) if ordered else {}
         built = self._rank(query_key, entities, ordered, search_languages, hints)
 
-        if not any(c.eligible for c in built):
-            extra_ids = [q for q in self._fallback_search(name) if q not in ordered]
+        # The fallback search only returns items typed as eligible. It runs when nothing
+        # eligible was found and always for one-word queries, where the plain search is
+        # crowded by places, surnames and works ("Machado" does not surface Manuel Machado).
+        if len(query_key.split()) == 1 or not any(c.eligible for c in built):
+            extra_ids = [q for q in self._fallback_search(name, limit) if q not in ordered]
             if extra_ids:
                 more = self.fetch_entities(extra_ids, search_languages)
                 built += self._rank(

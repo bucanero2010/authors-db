@@ -71,7 +71,7 @@ class Store:
         """Databases from an older schema are rebuilt: derived tables are dropped (the run
         history in `runs` is kept) and recreated by the schema script."""
         columns = {r["name"] for r in self.conn.execute("PRAGMA table_info(resolutions)")}
-        if columns and "n_eligible_found" not in columns:
+        if columns and not {"n_eligible_found", "reason_detail"} <= columns:
             for view in ("v_seed_enriched", "v_review_queue"):
                 self.conn.execute(f"DROP VIEW IF EXISTS {view}")
             for table in (
@@ -157,11 +157,11 @@ class Store:
             conn.execute(
                 "INSERT INTO resolutions (seed_id, part_no, status, author_id, source, match_type,"
                 " confidence, decided_by, n_candidates, n_eligible_found, pipeline_version, name,"
-                " reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " reason, reason_detail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (res.seed_id, res.part_no, d.status, author_id, d.source, d.match_type,
                  d.confidence, d.decided_by, d.n_candidates, d.n_eligible_found, pipeline_version,
                  res.name,
-                 d.reason),
+                 d.reason, d.detail),
             )  # fmt: skip
             selected_id = d.selected.external_id if d.selected is not None else None
             for rank, cand in enumerate(d.candidates, start=1):

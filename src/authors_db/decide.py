@@ -1,4 +1,4 @@
-"""Pure decision rules: from ranked candidates to matched / ambiguous / not_found."""
+"""Pure decision rules: from candidates to matched / ambiguous / not_found, with a reason."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from authors_db import config
-from authors_db.candidates.base import T1_LABEL, T2_ALIAS, Candidate
+from authors_db.candidates.base import T1_LABEL, T2_ALIAS, T3_FUZZY, TIER_ORDER, Candidate
 
 MATCHED = "matched"
 AMBIGUOUS = "ambiguous"
@@ -15,10 +15,31 @@ NOT_AN_AUTHOR = "not_an_author"
 
 HIGH, MEDIUM, LOW = "high", "medium", "low"
 
+# Reason codes (resolutions.reason). The last three are additions to the delta's list.
+UNIQUE_LABEL = "unique_label"
+UNIQUE_ALIAS = "unique_alias"
+UNIQUE_FUZZY = "unique_fuzzy"
+NOTABILITY_MARGIN = "notability_margin"
+GIVEN_NAME_VARIANT = "given_name_variant"
+MULTIPLE_ELIGIBLE = "multiple_eligible"
+SINGLE_TOKEN_NONUNIQUE = "single_token_nonunique"
+FUZZY_SUBSET = "fuzzy_subset"
+NOTABLE_INELIGIBLE_HOMONYM = "notable_ineligible_homonym"
+YEAR_HINT_MISMATCH = "year_hint_mismatch"
+NO_CANDIDATES = "no_candidates"
+OVERRIDE = "override"
+SEED_CLASS_NOT_AUTHOR = "seed_class_not_author"
+REASONS = (
+    UNIQUE_LABEL, UNIQUE_ALIAS, UNIQUE_FUZZY, NOTABILITY_MARGIN, GIVEN_NAME_VARIANT,
+    MULTIPLE_ELIGIBLE, SINGLE_TOKEN_NONUNIQUE, FUZZY_SUBSET, NOTABLE_INELIGIBLE_HOMONYM,
+    YEAR_HINT_MISMATCH, NO_CANDIDATES, OVERRIDE, SEED_CLASS_NOT_AUTHOR,
+)  # fmt: skip
+
 
 @dataclass
 class Decision:
     status: str
+    reason: str
     selected: Candidate | None = None
     source: str | None = None
     match_type: str | None = None
@@ -26,7 +47,7 @@ class Decision:
     candidates: list[Candidate] = field(default_factory=list)  # ranked, to be stored
     n_candidates: int = 0
     n_eligible_found: int = 0
-    reason: str = ""
+    detail: str = ""
     decided_by: str = "rules"
 
 
@@ -57,56 +78,72 @@ def stored_candidates(candidates: Iterable[Candidate]) -> list[Candidate]:
     return eligible + ineligible[: config.MAX_STORED_INELIGIBLE]
 
 
-def _confidence(candidate: Candidate, pool_size: int) -> str:
-    if candidate.source != "wikidata":
-        return LOW
-    if candidate.match_type == T1_LABEL:
-        return HIGH
-    if candidate.match_type == T2_ALIAS:
-        return HIGH if pool_size == 1 else MEDIUM
-    return MEDIUM
-
-
 def decide(
-    candidates: list[Candidate], hint_years: tuple[int, int | None] | None = None
+    candidates: list[Candidate],
+    hint_years: tuple[int, int | None] | None = None,
+    single_token: bool = False,
 ) -> Decision:
-    """Apply the matching rules of the plan. Pure: no I/O, same input, same output."""
-    stored = stored_candidates(candidates)
-    tiered = [c for c in candidates if c.eligible and c.tier is not None]
+    """Apply the matching rules. Pure: no I/O, same input, same output.
+
+    Tiers: T1 exact label > T2 exact alias > T3 fuzzy. Among the eligible candidates of the
+    best tier: a unique one is accepted; several are accepted only with a 2x notability margin
+    (multi-word queries, T1/T2 only). One-word queries and T3 never use the margin.
+    """
+    eligible = sorted((c for c in candidates if c.eligible and c.tier is not None), key=_sort_key)
     base = {
-        "candidates": stored,
+        "candidates": stored_candidates(candidates),
         "n_candidates": len(candidates),
-        "n_eligible_found": len(tiered),
+        "n_eligible_found": len(eligible),
     }
+    if not eligible:
+        return Decision(
+            NOT_FOUND, NO_CANDIDATES, detail="no eligible candidate with a name match", **base
+        )
 
-    if not tiered:
-        return Decision(NOT_FOUND, reason="no eligible candidate with a name match", **base)
-
-    best_tier = min(c.tier for c in tiered)
-    pool = sorted((c for c in tiered if c.tier == best_tier), key=_sort_key)
-
+    best_tier = min(c.tier for c in eligible)
+    pool = [c for c in eligible if c.tier == best_tier]
     if hint_years is not None:
         consistent = [c for c in pool if years_consistent(c, hint_years) is True]
         if consistent:
             pool = consistent
 
-    eligible_count = sum(c.eligible for c in candidates)
+    def ambiguous(reason: str, detail: str) -> Decision:
+        if len(eligible) < 2 and reason in (NOTABLE_INELIGIBLE_HOMONYM, YEAR_HINT_MISMATCH):
+            return Decision(NOT_FOUND, reason, detail=f"{detail}; only one eligible", **base)
+        return Decision(AMBIGUOUS, reason, source=pool[0].source, detail=detail, **base)
 
-    def ambiguous(reason: str) -> Decision:
-        # An ambiguous row must offer at least two eligible candidates to choose from. With
-        # a single one there is nothing to review, so the row stays unresolved instead.
-        if eligible_count < 2:
-            return Decision(NOT_FOUND, reason=f"{reason}; only one eligible candidate", **base)
-        return Decision(AMBIGUOUS, source=pool[0].source, reason=reason, **base)
-
-    if len(pool) > 1:
+    chosen = pool[0]
+    if best_tier == TIER_ORDER[T3_FUZZY]:
+        if single_token:
+            return ambiguous(SINGLE_TOKEN_NONUNIQUE, "one-word query matched only fuzzily")
+        if len(pool) > 1:
+            reason = FUZZY_SUBSET if any(c.fuzzy_subset for c in pool) else MULTIPLE_ELIGIBLE
+            return ambiguous(reason, "several fuzzy candidates, no notability margin for T3")
+        reason, confidence = UNIQUE_FUZZY, MEDIUM
+    elif single_token:
+        later_tier = [c for c in eligible if c.tier > best_tier]
+        if best_tier == TIER_ORDER[T1_LABEL] and len(pool) == 1:
+            reason, confidence = UNIQUE_LABEL, HIGH
+        elif best_tier == TIER_ORDER[T1_LABEL] and pool[
+            0
+        ].sitelinks >= config.SINGLE_TOKEN_MARGIN_RATIO * max(pool[1].sitelinks, 1):
+            reason, confidence = NOTABILITY_MARGIN, MEDIUM
+        elif best_tier == TIER_ORDER[T2_ALIAS] and len(pool) == 1 and not later_tier:
+            reason, confidence = UNIQUE_ALIAS, MEDIUM
+        else:
+            return ambiguous(SINGLE_TOKEN_NONUNIQUE, "one-word query without a unique match")
+    elif len(pool) == 1:
+        reason = UNIQUE_LABEL if best_tier == TIER_ORDER[T1_LABEL] else UNIQUE_ALIAS
+        confidence = HIGH
+    else:
         first, second = pool[0], pool[1]
-        if not (
+        if (
             first.sitelinks > second.sitelinks
             and first.sitelinks >= config.MARGIN_RATIO * second.sitelinks
         ):
-            return ambiguous("several eligible candidates without a clear notoriety margin")
-    chosen = pool[0]
+            reason, confidence = NOTABILITY_MARGIN, MEDIUM
+        else:
+            return ambiguous(MULTIPLE_ELIGIBLE, "several eligible candidates, no clear margin")
 
     rival = next(
         (
@@ -119,17 +156,22 @@ def decide(
         None,
     )
     if rival is not None:
-        return ambiguous(f"non-eligible exact namesake {rival.external_id} is far more notable")
-
+        return ambiguous(
+            NOTABLE_INELIGIBLE_HOMONYM,
+            f"non-eligible exact namesake {rival.external_id} is far more notable",
+        )
     if years_consistent(chosen, hint_years) is False:
-        return ambiguous("seed years do not match the candidate's birth/death")
+        return ambiguous(YEAR_HINT_MISMATCH, "seed years do not match the candidate")
 
+    if chosen.source != "wikidata":
+        confidence = LOW
     return Decision(
         MATCHED,
+        reason,
         selected=chosen,
         source=chosen.source,
         match_type=chosen.match_type,
-        confidence=_confidence(chosen, len(pool)),
-        reason=f"tier {chosen.match_type}, pool of {len(pool)}",
+        confidence=confidence,
+        detail=f"tier {chosen.match_type}, pool of {len(pool)}",
         **base,
     )

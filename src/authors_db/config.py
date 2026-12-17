@@ -131,6 +131,9 @@ KEPT_PROPERTIES = (
 
 # Decision rules (see docs/decisions.md)
 MARGIN_RATIO = 2  # best of several eligible needs >= 2x the sitelinks of the runner-up
+# One-word T1 queries with several eligible candidates ("Voltaire": 259 vs 20 sitelinks) need a
+# far larger margin than multi-word ones; everything else one-word is sent to review.
+SINGLE_TOKEN_MARGIN_RATIO = 10
 NOTORIETY_RATIO = 3  # a non-eligible T1 namesake with >= 3x sitelinks makes the row ambiguous
 YEAR_TOLERANCE = 1  # years of difference tolerated between seed hint and Wikidata
 MAX_STORED_INELIGIBLE = 3  # every eligible candidate is stored; ineligible ones are capped
