@@ -56,3 +56,13 @@ LEADING_HONORIFICS = frozenset({"sir", "dame"})
 
 # Tokens that join two authors written in the same row.
 MULTI_AUTHOR_SEPARATORS = ("y", "and")
+
+# HTTP client
+USER_AGENT = "authors-db/0.1 (+https://github.com/bucanero2010/authors-db)"
+CACHE_DIR = ROOT / ".cache"
+CACHE_NAME = CACHE_DIR / "http"
+MIN_REQUEST_INTERVAL = 1.0  # seconds between real requests (Wikimedia etiquette)
+MAX_RETRIES = 6
+BACKOFF_BASE = 2.0  # seconds, doubled on every retry when no Retry-After is given
+MAX_WAIT = 120.0  # cap for any single wait
+MAXLAG = 5  # sent to the MediaWiki API so it can ask us to back off
