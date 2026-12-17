@@ -153,5 +153,5 @@ def test_homonym_heavy_query_is_searched_again_with_a_wide_page(wikidata, fixtur
 
 def test_only_homonym_heavy_queries_use_the_wide_page(wikidata, fixture_http):
     fixture_http.requested.clear()
-    wikidata.candidates("Tom Wolfe")
+    wikidata.candidates("Carmen Mola")
     assert not any('"limit": 20' in k for k in fixture_http.requested)
