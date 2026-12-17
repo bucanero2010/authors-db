@@ -71,6 +71,7 @@ MAXLAG = 5  # sent to the MediaWiki API so it can ask us to back off
 WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 SEARCH_LANGUAGES = ("es", "en")
 SEARCH_LIMIT = 10
+SEARCH_LIMIT_SINGLE_WORD = 20  # one-word queries ("Brontë") match many people
 ENTITY_BATCH = 50
 # Extra search/label language chosen from the script of the seed name.
 SCRIPT_LANGUAGES = {
@@ -132,8 +133,8 @@ KEPT_PROPERTIES = (
 MARGIN_RATIO = 2  # best of several eligible needs >= 2x the sitelinks of the runner-up
 NOTORIETY_RATIO = 3  # a non-eligible T1 namesake with >= 3x sitelinks makes the row ambiguous
 YEAR_TOLERANCE = 1  # years of difference tolerated between seed hint and Wikidata
-MAX_STORED_CANDIDATES = 5
-MIN_ELIGIBLE_STORED = 3  # eligible candidates kept in the stored list even if ranked lower
+MAX_STORED_INELIGIBLE = 3  # every eligible candidate is stored; ineligible ones are capped
+ENRICH_PER_AMBIGUOUS = 3  # best eligible candidates of an ambiguous row enriched (confirmed=0)
 PIPELINE_VERSION = "0.1.0"
 OVERRIDES_PATH = ROOT / "data" / "input" / "overrides.csv"
 

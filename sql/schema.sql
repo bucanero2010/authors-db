@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS resolutions (
     confidence       TEXT CHECK (confidence IN ('high', 'medium', 'low')),
     decided_by       TEXT NOT NULL CHECK (decided_by IN ('rules', 'override')),
     n_candidates     INTEGER NOT NULL DEFAULT 0,
+    n_eligible_found INTEGER NOT NULL DEFAULT 0,
     pipeline_version TEXT NOT NULL,
     name             TEXT,
     reason           TEXT,

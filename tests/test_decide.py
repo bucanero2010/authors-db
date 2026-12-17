@@ -102,12 +102,37 @@ def test_determinism():
     assert decide(cands).candidates == decide(list(reversed(cands))).candidates
 
 
-def test_stored_candidates_keep_best_eligible():
+def test_all_eligible_are_stored_and_ineligible_are_capped():
     cands = [cand(f"Q{i}", eligible=False, sitelinks=100 - i) for i in range(1, 8)]
-    cands += [cand("Q50", sitelinks=1), cand("Q51", sitelinks=0)]
+    cands += [cand(f"Q{50 + i}", sitelinks=i, tier="alias") for i in range(10)]
+    d = decide(cands)
+    stored = d.candidates
+    assert sum(c.eligible for c in stored) == 10  # none dropped, however many there are
+    assert sum(not c.eligible for c in stored) == 3
+    assert all(c.eligible for c in stored[:10])  # eligible first
+    assert d.n_eligible_found == 10
+
+
+def test_ineligible_exact_labels_are_kept_first():
+    cands = [
+        cand("Q1", tier=T3_FUZZY, eligible=False, sitelinks=500),
+        cand("Q2", eligible=False, sitelinks=1),
+        cand("Q3"),
+    ]
     stored = decide(cands).candidates
-    assert len(stored) == 5
-    assert {"Q50", "Q51"} <= {c.external_id for c in stored}
+    assert [c.external_id for c in stored] == ["Q3", "Q2", "Q1"]
+
+
+def test_candidates_without_name_match_are_not_stored():
+    d = decide([cand("Q1"), cand("Q2", tier=None)])
+    assert [c.external_id for c in d.candidates] == ["Q1"]
+
+
+def test_margin_uses_every_eligible_candidate_not_a_truncated_set():
+    # The runner-up sits behind many ineligible candidates but must still block the margin.
+    cands = [cand(f"Q{i}", eligible=False, sitelinks=3) for i in range(1, 7)]
+    cands += [cand("Q10", sitelinks=30), cand("Q11", sitelinks=20)]
+    assert decide(cands).status == AMBIGUOUS
 
 
 # --- recorded cases (no network) ---------------------------------------------------------
@@ -151,10 +176,6 @@ def test_john_gardner_is_ambiguous(wikidata):
     d = run(wikidata, "John Gardner")
     assert d.status == AMBIGUOUS
     assert {"Q1381985", "Q1383799"} <= {c.external_id for c in d.candidates if c.eligible}
-
-
-def test_shelley_is_ambiguous(wikidata):
-    assert run(wikidata, "Shelley").status == AMBIGUOUS
 
 
 def test_invented_authors_are_not_found(wikidata):

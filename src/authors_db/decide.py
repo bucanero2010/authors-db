@@ -25,6 +25,7 @@ class Decision:
     confidence: str | None = None
     candidates: list[Candidate] = field(default_factory=list)  # ranked, to be stored
     n_candidates: int = 0
+    n_eligible_found: int = 0
     reason: str = ""
     decided_by: str = "rules"
 
@@ -48,15 +49,12 @@ def years_consistent(candidate: Candidate, hint: tuple[int, int | None] | None) 
 
 
 def stored_candidates(candidates: Iterable[Candidate]) -> list[Candidate]:
-    """Up to MAX_STORED_CANDIDATES, always keeping the best eligible ones."""
-    ranked = sorted(candidates, key=_sort_key)
-    keep = [c for c in ranked if c.eligible][: config.MIN_ELIGIBLE_STORED]
-    for candidate in ranked:
-        if len(keep) >= config.MAX_STORED_CANDIDATES:
-            break
-        if candidate not in keep:
-            keep.append(candidate)
-    return sorted(keep, key=_sort_key)
+    """Every eligible candidate with a name match (best first), then at most
+    MAX_STORED_INELIGIBLE ineligible ones, exact-label matches first."""
+    matched = [c for c in candidates if c.tier is not None]
+    eligible = sorted((c for c in matched if c.eligible), key=_sort_key)
+    ineligible = sorted((c for c in matched if not c.eligible), key=_sort_key)
+    return eligible + ineligible[: config.MAX_STORED_INELIGIBLE]
 
 
 def _confidence(candidate: Candidate, pool_size: int) -> str:
@@ -74,9 +72,13 @@ def decide(
 ) -> Decision:
     """Apply the matching rules of the plan. Pure: no I/O, same input, same output."""
     stored = stored_candidates(candidates)
-    base = {"candidates": stored, "n_candidates": len(candidates)}
-
     tiered = [c for c in candidates if c.eligible and c.tier is not None]
+    base = {
+        "candidates": stored,
+        "n_candidates": len(candidates),
+        "n_eligible_found": len(tiered),
+    }
+
     if not tiered:
         return Decision(NOT_FOUND, reason="no eligible candidate with a name match", **base)
 

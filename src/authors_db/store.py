@@ -42,7 +42,7 @@ def enrichment_targets(resolutions: Iterable[Resolution]) -> dict[str, tuple[obj
         decision = res.decision
         if decision.status == AMBIGUOUS:
             eligible = [c for c in decision.candidates if c.eligible]
-            for cand in eligible[: config.MIN_ELIGIBLE_STORED]:
+            for cand in eligible[: config.ENRICH_PER_AMBIGUOUS]:
                 targets.setdefault(author_id_of(cand.source, cand.external_id), (cand, False))
     return targets
 
@@ -64,7 +64,22 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(self.path)
         self.conn.row_factory = sqlite3.Row
+        self._migrate()
         self.conn.executescript(config.SCHEMA_PATH.read_text(encoding="utf-8"))
+
+    def _migrate(self) -> None:
+        """Databases from an older schema are rebuilt: derived tables are dropped (the run
+        history in `runs` is kept) and recreated by the schema script."""
+        columns = {r["name"] for r in self.conn.execute("PRAGMA table_info(resolutions)")}
+        if columns and "n_eligible_found" not in columns:
+            for view in ("v_seed_enriched", "v_review_queue"):
+                self.conn.execute(f"DROP VIEW IF EXISTS {view}")
+            for table in (
+                "resolution_candidates", "resolutions", "author_facts", "author_pseudonyms",
+                "author_languages", "author_citizenships", "authors", "seed_names",
+            ):  # fmt: skip
+                self.conn.execute(f"DROP TABLE IF EXISTS {table}")
+            self.conn.commit()
 
     def close(self) -> None:
         self.conn.close()
@@ -141,10 +156,11 @@ class Store:
                 author_id = author_id_of(d.selected.source, d.selected.external_id)
             conn.execute(
                 "INSERT INTO resolutions (seed_id, part_no, status, author_id, source, match_type,"
-                " confidence, decided_by, n_candidates, pipeline_version, name, reason)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " confidence, decided_by, n_candidates, n_eligible_found, pipeline_version, name,"
+                " reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (res.seed_id, res.part_no, d.status, author_id, d.source, d.match_type,
-                 d.confidence, d.decided_by, d.n_candidates, pipeline_version, res.name,
+                 d.confidence, d.decided_by, d.n_candidates, d.n_eligible_found, pipeline_version,
+                 res.name,
                  d.reason),
             )  # fmt: skip
             selected_id = d.selected.external_id if d.selected is not None else None

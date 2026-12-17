@@ -137,14 +137,14 @@ class WikidataGenerator:
             config.WIKIDATA_API, {**params, "format": "json", "maxlag": config.MAXLAG}
         )
 
-    def _search(self, name: str, language: str) -> list[dict]:
+    def _search(self, name: str, language: str, limit: int = config.SEARCH_LIMIT) -> list[dict]:
         data = self._api(
             action="wbsearchentities",
             search=name,
             language=language,
             uselang=language,
             type="item",
-            limit=config.SEARCH_LIMIT,
+            limit=limit,
         )
         return data.get("search", [])
 
@@ -256,10 +256,13 @@ class WikidataGenerator:
         search_languages = (*config.SEARCH_LANGUAGES, *([extra] if extra else []))
         query_key = name_key(name)
 
+        limit = (
+            config.SEARCH_LIMIT_SINGLE_WORD if len(query_key.split()) == 1 else config.SEARCH_LIMIT
+        )
         ordered: list[str] = []
         hints: dict[str, str | None] = {}
         for language in search_languages:
-            for hit in self._search(name, language):
+            for hit in self._search(name, language, limit):
                 if hit["id"] not in ordered:
                     ordered.append(hit["id"])
                 hints[hit["id"]] = _better(hints.get(hit["id"]), search_tier(query_key, hit))

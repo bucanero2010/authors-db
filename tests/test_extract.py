@@ -239,3 +239,20 @@ def test_save_is_idempotent(wikidata, tmp_path):
 def test_views_exist_and_work(populated):
     assert q(populated, "SELECT COUNT(*) FROM v_seed_enriched")[0][0] == 2
     assert q(populated, "SELECT COUNT(DISTINCT seed_id) FROM v_review_queue")[0][0] == 2
+
+
+def test_n_eligible_found_matches_stored_eligible_candidates(populated):
+    assert q(
+        populated,
+        "SELECT COUNT(*) FROM resolutions r WHERE n_eligible_found <> (SELECT COUNT(*) FROM"
+        " resolution_candidates c WHERE c.seed_id = r.seed_id AND c.part_no = r.part_no"
+        " AND c.eligible = 1)",
+    ) == [(0,)]
+    assert (
+        q(
+            populated,
+            "SELECT MAX(n) FROM (SELECT COUNT(*) n FROM resolution_candidates WHERE eligible = 0"
+            " GROUP BY seed_id, part_no)",
+        )[0][0]
+        <= 3
+    )

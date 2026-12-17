@@ -120,3 +120,10 @@ def test_eligibility_rules():
 def test_script_language():
     assert script_language("Фёдор Достоевский") == "ru"
     assert script_language("Nguyễn Du") is None
+
+
+def test_single_word_queries_search_with_a_larger_limit(wikidata, fixture_http):
+    found = wikidata.candidates("Brontë")
+    assert sum(c.eligible for c in found) >= 3
+    searches = [k for k in fixture_http.requested if '"wbsearchentities"' in k and "Bront" in k]
+    assert searches and all('"limit": 20' in k for k in searches)
