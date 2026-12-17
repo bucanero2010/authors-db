@@ -117,15 +117,12 @@ def is_strict_subset(query_key: str, labels: list[str], aliases: list[str]) -> b
 def search_tier(query_key: str, hit: dict, languages: tuple[str, ...] | None = None) -> str | None:
     """Tier implied by a wbsearchentities hit whose matched text equals the query exactly.
 
-    The hint is trusted only when `match.language` is a searched or trusted language: minority
-    languages hold stray labels (Thomas Hardy has "Thomas Mann" in `hif`). Labels and aliases
-    in the downloaded languages are tiered from the entity itself, not from this hint.
+    The API matches terms in any language, so this catches labels and aliases in languages
+    we do not download (e.g. "Mary Wollstonecraft Godwin" is an alias of Mary Shelley). With
+    `languages`, only hits whose `match.language` is in that set are used.
     """
     match = hit.get("match", {})
-    if languages is not None and match.get("language") not in (
-        *languages,
-        *config.TRUSTED_HINT_LANGUAGES,
-    ):
+    if languages is not None and match.get("language") not in languages:
         return None
     if (
         match.get("type") in (base.T1_LABEL, base.T2_ALIAS)
@@ -301,16 +298,36 @@ class WikidataGenerator:
         extra = script_language(name)
         search_languages = (*config.SEARCH_LANGUAGES, *([extra] if extra else []))
         ordered: list[str] = []
-        hints: dict[str, str | None] = {}
+        hints: dict[str, str | None] = {}  # hints from searched/multilingual matches
+        foreign: dict[str, str | None] = {}  # hints from any other language
+        trusted = (*search_languages, *config.TRUSTED_HINT_LANGUAGES)
         for language in search_languages:
             for hit in self._search(name, language, limit):
                 if hit["id"] not in ordered:
                     ordered.append(hit["id"])
                 hints[hit["id"]] = _better(
-                    hints.get(hit["id"]), search_tier(query_key, hit, search_languages)
+                    hints.get(hit["id"]), search_tier(query_key, hit, trusted)
                 )
+                foreign[hit["id"]] = _better(foreign.get(hit["id"]), search_tier(query_key, hit))
         entities = self.fetch_entities(ordered, search_languages) if ordered else {}
         built = self._rank(query_key, entities, ordered, search_languages, hints)
+        # A hint from an unsearched language (e.g. Thomas Hardy labelled "Thomas Mann" in
+        # `hif`) is stray evidence: it is ignored when a different eligible candidate already
+        # matches exactly through the searched languages. Otherwise it stands ("Ernesto Che
+        # Guevara" is a label only in `jv`).
+        local = {
+            c.external_id
+            for c in built
+            if c.eligible and c.match_type in (base.T1_LABEL, base.T2_ALIAS)
+        }
+        merged = {
+            qid: _better(
+                hints.get(qid),
+                foreign.get(qid) if not (local - {qid}) else None,
+            )
+            for qid in ordered
+        }
+        built = self._rank(query_key, entities, ordered, search_languages, merged)
 
         # The fallback search only returns items typed as eligible. It runs when nothing
         # eligible was found and always for one-word queries, where the plain search is

@@ -201,6 +201,10 @@ def test_dates_are_consistent(conn):
         ("Sapphire", "Q461075"),
         ("Rosalía", "Q464264"),
         ("H. Bustos Domecq", "Q2632474"),
+        ("Thomas Mann", "Q37030"),
+        ("Ma Jian", "Q389454"),
+        ("S. Y. Agnon", "Q133042"),
+        ("Ernesto Che Guevara", "Q5809"),
     ],
 )
 def test_spot_checks_match(conn, raw, qid):
