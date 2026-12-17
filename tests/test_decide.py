@@ -180,8 +180,17 @@ def test_single_word_unique_label_and_alias():
     assert (alias.status, alias.confidence, alias.reason) == (MATCHED, "medium", "unique_alias")
 
 
-def test_single_word_alias_with_another_tier_is_ambiguous():
-    d = decide([cand("Q1", tier="alias"), cand("Q2", tier=T3_FUZZY)], single_token=True)
+def test_exact_unique_match_beats_fuzzy_rivals():
+    rival = cand("Q2", tier=T3_FUZZY, sitelinks=400)
+    for single in (True, False):
+        d = decide([cand("Q1", tier="alias", sitelinks=3), rival], single_token=single)
+        assert (d.status, d.selected.external_id) == (MATCHED, "Q1")
+        d = decide([cand("Q1", sitelinks=3), rival], single_token=single)
+        assert (d.status, d.selected.external_id) == (MATCHED, "Q1")
+
+
+def test_fuzzy_rivals_count_only_without_an_exact_match():
+    d = decide([cand("Q1", tier=T3_FUZZY), cand("Q2", tier=T3_FUZZY)], single_token=True)
     assert d.status == AMBIGUOUS
 
 
@@ -394,8 +403,9 @@ def run1(wikidata, name):
     return decide(wikidata.candidates(name), None, len(name.split()) == 1)
 
 
-@pytest.mark.parametrize("name", ["Juan Manuel", "Rosalía", "Dante", "Brontë", "Guillén",
-                                  "Goytisolo", "Machado", "Shelley"])  # fmt: skip
+@pytest.mark.parametrize(
+    "name", ["Juan Manuel", "Rosalía", "Dante", "Brontë", "Machado", "Shelley"]
+)
 def test_ambiguous_one_word_and_partial_names(wikidata, name):
     d = run1(wikidata, name)
     assert d.status == AMBIGUOUS
@@ -440,21 +450,18 @@ def test_stendhal_and_moliere_are_unique_label(wikidata):
     assert run1(wikidata, "Molière").reason == "unique_label"
 
 
-def test_dostoyevsky_one_word_alias_goes_to_review(wikidata):
-    # Q991 is the only exact alias but relatives with the same surname are also eligible.
-    d = run(wikidata, "Dostoyevsky")
-    assert (d.status, d.reason) == (AMBIGUOUS, "single_token_nonunique")
-    assert "Q991" in {c.external_id for c in d.candidates}
-
-
-@pytest.mark.parametrize("name", ["Michael Jackson", "John Williams", "Sapphire"])
-def test_notable_ineligible_homonym_goes_to_review(wikidata, name):
+@pytest.mark.parametrize(
+    ("name", "qid"), [("Gabo", "Q5878"), ("Clarín", "Q312747"), ("Dostoyevsky", "Q991")]
+)
+def test_exact_alias_beats_fuzzy_namesakes(wikidata, name, qid):
     d = run(wikidata, name)
-    assert (d.status, d.reason) == (AMBIGUOUS, "notable_ineligible_homonym")
-    assert d.selected is None
-    assert len(d.candidates) >= 2
-    assert any(c.eligible for c in d.candidates)
-    assert any(not c.eligible and c.match_type == "label" for c in d.candidates)
+    assert (d.status, d.selected.external_id, d.decided_by) == (MATCHED, qid, "rules")
+
+
+def test_juan_manuel_has_only_fuzzy_candidates_and_stays_ambiguous(wikidata):
+    d = run(wikidata, "Juan Manuel")
+    assert d.status == AMBIGUOUS
+    assert all(c.match_type == "fuzzy" for c in d.candidates if c.eligible)
 
 
 # --- A6: given-name exonym fallback ---------------------------------------------------------

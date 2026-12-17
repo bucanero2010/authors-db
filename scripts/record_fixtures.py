@@ -64,6 +64,13 @@ CASES = [
     "H. Bustos Domecq",
     "Cide Hamete Benengeli",
     "Henry James Sr.",
+    "Gabo",
+    "Clarín",
+    "Petrarca",
+    "Eurípides",
+    "Safo",
+    "Heródoto",
+    "Juan Ruiz",
     "Thomas Ibarrola Sáenz",  # given-name variant of an invented author
 ]
 

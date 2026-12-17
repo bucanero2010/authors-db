@@ -5,6 +5,7 @@ from authors_db.candidates import base
 from authors_db.candidates.wikidata import (
     eligibility,
     match_tier,
+    quoted_nicknames,
     script_language,
     year_of,
 )
@@ -127,3 +128,11 @@ def test_single_word_queries_search_with_a_larger_limit(wikidata, fixture_http):
     assert sum(c.eligible for c in found) >= 3
     searches = [k for k in fixture_http.requested if '"wbsearchentities"' in k and "Bront" in k]
     assert searches and all('"limit": 20' in k for k in searches)
+
+
+def test_quoted_nickname_counts_as_an_alias():
+    assert quoted_nicknames("Leopoldo García-Alas Ureña «Clarín»") == ["Clarín"]
+    assert match_tier("clarin", ["Leopoldo Alas, Clarín"], ["Leopoldo Alas «Clarín»"])[0] == (
+        base.T2_ALIAS
+    )
+    assert match_tier("clarin", ["Leopoldo Alas"], [])[0] is None

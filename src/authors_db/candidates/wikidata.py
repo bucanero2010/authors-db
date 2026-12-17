@@ -68,10 +68,20 @@ def eligibility(entity: dict) -> tuple[bool, str | None]:
     return True, None
 
 
+_NICKNAME_RE = re.compile(r"[«“\"]([^»”\"]{2,})[»”\"]")
+
+
+def quoted_nicknames(text: str) -> list[str]:
+    return _NICKNAME_RE.findall(text)
+
+
 def match_tier(query_key: str, labels: list[str], aliases: list[str]) -> tuple[str | None, float]:
     """Return (tier, score) comparing the normalized query with labels and aliases."""
     label_keys = {name_key(x) for x in labels}
-    alias_keys = {name_key(x) for x in aliases}
+    # A nickname in quotes inside a name ("Leopoldo Alas «Clarín»") is an exact alias.
+    alias_keys = {name_key(x) for x in aliases} | {
+        name_key(nick) for text in (*labels, *aliases) for nick in quoted_nicknames(text)
+    }
     if query_key in label_keys:
         return base.T1_LABEL, 100.0
     if query_key in alias_keys:

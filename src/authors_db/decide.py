@@ -120,14 +120,13 @@ def decide(
             return ambiguous(reason, "several fuzzy candidates, no notability margin for T3")
         reason, confidence = UNIQUE_FUZZY, MEDIUM
     elif single_token:
-        later_tier = [c for c in eligible if c.tier > best_tier]
         if best_tier == TIER_ORDER[T1_LABEL] and len(pool) == 1:
             reason, confidence = UNIQUE_LABEL, HIGH
         elif best_tier == TIER_ORDER[T1_LABEL] and pool[
             0
         ].sitelinks >= config.SINGLE_TOKEN_MARGIN_RATIO * max(pool[1].sitelinks, 1):
             reason, confidence = NOTABILITY_MARGIN, MEDIUM
-        elif best_tier == TIER_ORDER[T2_ALIAS] and len(pool) == 1 and not later_tier:
+        elif best_tier == TIER_ORDER[T2_ALIAS] and len(pool) == 1:
             reason, confidence = UNIQUE_ALIAS, MEDIUM
         else:
             return ambiguous(SINGLE_TOKEN_NONUNIQUE, "one-word query without a unique match")
