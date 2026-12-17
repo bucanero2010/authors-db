@@ -84,17 +84,16 @@ nacionalidades, lenguas y seudónimos, `author_facts` (fechas con precisión) y 
 
 ## Decisiones clave
 
-| Decisión | Elección | Motivo |
+| Decisión | Por qué | Alternativa descartada |
 |---|---|---|
-| Fuente | Solo Wikidata | Datos abiertos (CC0) y enlaza VIAF, ISNI, BNE y Open Library |
-| Emparejamiento | Etiqueta exacta > alias > difuso, con margen de notoriedad (2x, 5x, 10x) | Evita elegir un homónimo famoso sin evidencia |
-| Ambiguos | No se adivina; se guardan todos los candidatos | Auditable y revisable por una persona |
-| Seudónimos | Individuales resuelven a la persona real; colectivos tienen entidad propia | Coherencia con Wikidata |
-| No autores | Los marcadores (Anónimo, VV.AA.) son `not_an_author` | No se envían a la búsqueda |
-| Autores corporativos | Las organizaciones (RAE, Lonely Planet) tienen su fila con `entity_type = organization` | Aparecen como autor en un catálogo; se detectan por tipo en Wikidata |
-| Correcciones | `overrides.csv` mínimo (5 filas), con motivo y fecha | Trazable |
-| Almacenamiento | SQLite más CSV/JSONL | Sin servidor; reproducible |
-| Ejecución | Determinista, idempotente, con caché | Mismas entradas, mismas salidas |
+| Solo Wikidata | Datos abiertos (CC0) que ya enlazan VIAF, ISNI, BNE y Open Library | Encadenar fuentes: el triaje de `not_found` mostró que no aportaría nada |
+| Reglas deterministas, sin IA en ejecución | Mismas entradas, mismas salidas; cada decisión es auditable | Un LLM que elija candidato: no reproducible ni explicable |
+| Etiqueta exacta > alias > difuso, con margen de notoriedad (2x, 5x, 10x) | Evita elegir a un homónimo famoso sin evidencia | Elegir siempre el más famoso |
+| Los ambiguos no se adivinan | Se guardan todos los candidatos y una persona decide | Forzar una respuesta: baja la precisión sin avisar |
+| Seudónimos a la persona real; marcadores y organizaciones con tratamiento propio | Coherencia con Wikidata y con un catálogo (RAE y Lonely Planet son autores) | Descartarlos como ruido |
+| Correcciones en `overrides.csv` (5 filas, con motivo y fecha) | Trazables y fuera del código | Casos particulares dentro de las reglas |
+| SQLite más CSV/JSONL | Sin servidor y fácil de inspeccionar | Un servidor de base de datos para 650 filas |
+| Ejecución idempotente con caché de HTTP | Repetible en segundos y respetuosa con la API | Peticiones sin caché |
 
 Detalle, desviaciones del plan y casos concretos en [docs/decisions.md](docs/decisions.md).
 
@@ -125,19 +124,31 @@ Datos de `data/output/metrics.json` y `quality_report.md` (641 filas de personas
 - El margen se mide con *sitelinks* (fama, no intención) y puede fallar con autores poco enlazados.
 - Wikidata cambia: hay 22 autores con fechas de nacimiento en conflicto y 16 de muerte; el informe
   los lista y no se corrigen.
-- Varias reglas usan listas cortas en `config.py` (marcadores, organizaciones conocidas, variantes de
-  nombre de pila, ocupaciones): salen de esta semilla y deben revisarse periódicamente.
+- Las listas fijas de `config.py` salen de esta semilla: ver «Valores fijos» más abajo.
 - Las obras notables (`P800`, máximo 5 por autor) dependen de Wikidata y solo cubren al 83 % de las
   personas; no hay otras fuentes de datos.
 - Dos commits intermedios (4ae7d04 y 26cf203) se subieron con un test en rojo, corregido después.
 
+## Valores fijos
+
+Lo que el pipeline sabe sin consultar Wikidata está en `config.py` y `overrides.csv`: **política**
+(márgenes 2x/5x/10x, umbral difuso; se miden con la muestra), **técnico** (límites de la API; un
+índice local los elimina) y **conocimiento manual** (marcadores, organizaciones, roles, exónimos,
+ocupaciones; sesgado a esta semilla). Se revisa desde el informe y lo que solo crece pasa a regla
+(las organizaciones, por tipo en Wikidata). Inventario en [docs/hardcoding.md](docs/hardcoding.md).
+
 ## Escalado y actualización
 
-La API limita a 1 petición por segundo: 100.000 nombres serían unos 3 días. Camino propuesto:
-deduplicar por nombre, ejecutar de forma incremental, cargar un volcado filtrado de Wikidata en un
-índice local (el generador de candidatos es intercambiable) y refrescar por revisión. Cada
-ciclo incluye una revisión periódica de las listas fijas y de los overrides a partir del informe
-(rechazados por tipo u ocupación, ambiguos y no encontrados). Ver `docs/decisions.md`.
+Medido: 1.891 peticiones para 650 filas (≈ 2,9 por fila, ≤ 1/s): 100.000 nombres serían unos 3,4
+días. Propuesto, no implementado, de menor a mayor cambio:
+- **Deduplicar** por `name_key` antes de buscar (hoy ~10 % de filas repetidas).
+- **Incremental**: solo nombres nuevos o cambiados, con caducidad de caché y refresco por revisión.
+- **Índice local** de un volcado de Wikidata filtrado a personas con ocupación de escritura; solo
+  cambia el generador de candidatos, y se vuelve a medir contra la muestra de referencia.
+- **Actualización** semanal con los cambios entre volcados; los overrides siguen como cola humana.
+- **Límite real**: la revisión humana (≈ 2.000 ambiguos por cada 100.000 nombres), no la red.
+
+Detalle en [docs/scaling.md](docs/scaling.md).
 
 ## Licencias
 
