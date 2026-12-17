@@ -93,3 +93,13 @@ sobre todo, las **desviaciones respecto al plan** detectadas al implementarlo.
 - **Limitaciones aceptadas.** Una palabra suelta en T3 va a revisión (más carga manual); los
   ambiguos se dejan sin resolver a propósito; las métricas automáticas pueden empeorar porque
   ahora miden mejor.
+
+## Instalación en entorno limpio (A9)
+
+Comprobado el 2026-12-17 con Python 3.12.10: `python -m venv <directorio fuera del repo>`,
+`pip install -r requirements.txt` y, desde la raíz del repositorio, `python -m authors_db --help`
+(salida correcta, código 0) y `pytest -q` (196 pasan, 1 se omite). El entorno temporal se borró.
+
+Nota para el README: **ejecutar siempre desde la raíz del repositorio**. `requirements.txt`
+termina en `-e .`, de modo que instala también el paquete `authors_db` en modo editable y no hace
+falta tocar `PYTHONPATH`.
