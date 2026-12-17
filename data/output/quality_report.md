@@ -67,7 +67,7 @@ Las cifras principales usan solo la parte `holdout` de la muestra (no se uso par
 |---|---|---|---|---|
 | global | 30 | 30 | 100.0 % | (0.8865, 1.0) |
 | matched alta/media | 30 | 30 | 100.0 % | (0.8865, 1.0) |
-| recall de ambiguos | 0 | 0 | 0.0 % | None |
+| recall de ambiguos | 0 | 0 | n/d | None |
 | fuente wikidata | 30 | 30 | 100.0 % | (0.8865, 1.0) |
 | confianza high | 27 | 27 | 100.0 % | (0.8754, 1.0) |
 | confianza medium | 3 | 3 | 100.0 % | (0.4385, 1.0) |
@@ -165,7 +165,7 @@ Ejemplos de conflictos de fecha (todos los valores no descartados):
 
 ## 9. Procedencia
 
-- `git_sha` de la ultima ejecucion: 45d6bec27390248ab3321e45f31f6b5039c4a960; version: 0.1.0.
+- `git_sha` de la ultima ejecucion: 4a55ba2441edb4d7f672ffe684092bac8bd5f267; version: 0.1.0.
 - `retrieved_at`: de 2026-12-17T12:12:41Z a 2026-12-17T16:42:28Z.
 - Peticiones frente a respuestas cacheadas (ultima ejecucion): {'www.wikidata.org': {'cached': 2724, 'requests': 0}}.
 - Ejecucion en frio (la de mas peticiones): {'www.wikidata.org': {'cached': 48, 'requests': 1891}}.

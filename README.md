@@ -78,9 +78,11 @@ Datos de `data/output/metrics.json` y `quality_report.md` (641 filas de personas
 
 ## Limitaciones
 
-- La muestra de referencia fue elaborada y revisada por el autor; con n = 30 el holdout es una cota optimista.
-- Los homónimos de una palabra siguen ambiguos por diseño (Dante, Machado, Brontë...); los casos dev
-  que fallan son de este tipo.
+- La muestra de referencia fue elaborada y revisada por el autor; con n = 30 y sin casos ambiguos ni no encontrados, el holdout solo mide
+  la precisión de las coincidencias y es una cota optimista.
+- Los homónimos de una palabra siguen ambiguos por diseño (Dante, Machado, Brontë...). De los 6
+  fallos dev, 5 son ambiguos que la muestra resuelve al más conocido (Santa Teresa, David Mitchell,
+  Michael Jackson...) y 1 es un falso positivo de confianza alta (Juan Ruiz).
 - El margen se mide con *sitelinks* (fama, no intención) y puede fallar con autores poco enlazados.
 - Wikidata cambia: hay 22 autores con fechas de nacimiento en conflicto y 16 de muerte; el informe
   los lista y no se corrigen.

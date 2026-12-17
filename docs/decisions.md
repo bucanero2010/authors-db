@@ -29,7 +29,7 @@ sobre todo, las **desviaciones respecto al plan** detectadas al implementarlo.
 - **Mary Wollstonecraft Godwin.** Wikidata tiene como alias exacto de dos personas elegibles
   a "Mary Wollstonecraft Godwin": Mary Shelley (`Q47152`, 137 *sitelinks*) y Mary
   Wollstonecraft (`Q101638`, 132). Aplicando las reglas sin adivinar es `ambiguous`; el plan
-  espera `Q47152`, que podrá fijarse con un *override* revisado (commit 11).
+  espera `Q47152`; se deja `ambiguous` a propósito, sin override (ver "Sin override a propósito").
 - **Caché de entidades.** De cada entidad solo se conservan las propiedades usadas y se
   eliminan referencias y calificadores, para reducir el tamaño de la caché y de las *fixtures*.
 - **Escritura idempotente.** `Store.save` reemplaza las tablas derivadas en una sola
@@ -41,11 +41,10 @@ sobre todo, las **desviaciones respecto al plan** detectadas al implementarlo.
 - **Fechas.** Con precisión inferior a un año (década, siglo) se guarda la fecha truncada a
   ese año con su precisión, pero `*_year` queda vacío para no presentar como exacto algo que
   no lo es.
-- **Ambiguo con un solo elegible.** El plan exige que todo ambiguo tenga al menos 2
-  candidatos elegibles. Si la regla del homónimo no elegible mucho más notable (o la de años)
-  se activa pero solo hay 1 candidato elegible en total, no hay nada que revisar entre
-  autores y la fila queda `not_found` (con el motivo en `resolutions.reason`) en lugar de
-  `ambiguous`. Afecta a "John Williams", "Fígaro" y "Sapphire".
+- **Ambiguo con un solo elegible (superado).** La primera versión convertía en `not_found` los
+  ambiguos con un único candidato elegible. Ya no ocurre: `decide()` los deja `ambiguous` con el
+  motivo correspondiente (p. ej. `notable_ineligible_homonym`) y los candidatos guardados.
+  "John Williams" es `ambiguous`; "Fígaro" y "Sapphire" se resuelven con override.
 - **Ocupación "diarista".** `Q18939491` se añade a las ocupaciones de escritura: sin ella
   Ana Frank se rechazaba por ocupación. Verificado contra Wikidata.
 - **Consulta a la caché.** `requests-cache` con `only_if_cached=True` devolvía 504 para
@@ -54,9 +53,10 @@ sobre todo, las **desviaciones respecto al plan** detectadas al implementarlo.
 - **Etiquetas de países, lenguas y géneros.** Se piden con `wbgetentities` (`props=labels`) en
   lotes de 50 tras resolver todas las filas; `es` con respaldo en `en`.
 - **Coincidencias que el plan esperaba y no se dan solas.** "Mary Wollstonecraft Godwin"
-  queda `ambiguous` (ver arriba). "Machado" se resuelve a Antonio Machado (alias, con margen
-  de notoriedad) y "Juan Ruiz" al Arcipreste de Hita por *label*; el plan los listaba entre los
-  ambiguos posibles. No se fuerza nada: se señalan en la muestra de referencia propuesta.
+  queda `ambiguous` (ver arriba). "Machado" queda `ambiguous` (`single_token_nonunique`) y
+  "Juan Ruiz" (fila 595) se resuelve al Arcipreste de Hita (`Q434597`) por *label* único; el plan
+  listaba ambos entre los ambiguos posibles. Para "Juan Ruiz" la muestra de referencia espera
+  otra persona (`Q356532`): es el único error de alta confianza de la parte dev. No se fuerza nada: se señalan en la muestra de referencia propuesta.
 
 ## Iteración 2 (delta v3.1)
 
@@ -98,7 +98,8 @@ sobre todo, las **desviaciones respecto al plan** detectadas al implementarlo.
 
 Comprobado el 2026-12-17 con Python 3.12.10: `python -m venv <directorio fuera del repo>`,
 `pip install -r requirements.txt` y, desde la raíz del repositorio, `python -m authors_db --help`
-(salida correcta, código 0) y `pytest -q` (196 pasan, 1 se omite). El entorno temporal se borró.
+(salida correcta, código 0) y `pytest -q` (196 pasan, 1 se omite; cifra de ese día, hoy son 245). El
+entorno temporal se borró.
 
 Nota para el README: **ejecutar siempre desde la raíz del repositorio**. `requirements.txt`
 termina en `-e .`, de modo que instala también el paquete `authors_db` en modo editable y no hace
@@ -140,7 +141,7 @@ Cambios de reglas (commits 15-17) y overrides revisados (commit 18).
   Shelley, John Gardner, Michael Jackson, John Williams y Mary Wollstonecraft Godwin.
   Juan Ruiz se resuelve por reglas (etiqueta única elegible), no queda ambiguo.
 - **Informe**: las cifras automáticas se calculan con `rules_status` (estado previo a los
-  overrides); corregido: cobertura 97.2 %, ambiguos 2.3 %, no encontrados 0.3 %.
+  overrides); cifras actuales en `data/output/metrics.json` (ver README).
 
 ## Autores corporativos
 
@@ -191,7 +192,12 @@ que enlaza esos identificadores y se mantiene como única fuente. Ver `docs/not_
   precisión del holdout es una cota optimista: n=30 y casos mayoritariamente claros. En dev (casos
   difíciles) el pipeline deja ambiguos varios homónimos que la muestra resuelve al autor más conocido.
 - Los márgenes de notoriedad usan sitelinks como proxy y pueden fallar en autores poco enlazados.
-- Los homónimos de una sola palabra siguen ambiguos por diseño (Dante, Machado...).
+- Los homónimos de una sola palabra siguen ambiguos por diseño (Dante, Machado...). Los fallos de
+  la parte dev son sobre todo homónimos de varias palabras (Santa Teresa, David Mitchell, Michael
+  Jackson...) que la muestra resuelve al más conocido y el pipeline deja ambiguos, más un falso
+  positivo de confianza alta (Juan Ruiz).
+- Una organización ambigua se queda como `not_an_author` sin pasar por la cola de revisión, y los
+  overrides no se aplican a organizaciones.
 - Una pista de búsqueda en un idioma no buscado se conserva si nadie más coincide; podría
   ascender a un homónimo erróneo cuando no exista ningún candidato exacto en es/en.
 - Obras notables: `author_notable_works` guarda como máximo 5 valores de `P800` por autor

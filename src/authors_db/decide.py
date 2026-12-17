@@ -87,8 +87,8 @@ def decide(
     """Apply the matching rules. Pure: no I/O, same input, same output.
 
     Tiers: T1 exact label > T2 exact alias > T3 fuzzy. Among the eligible candidates of the
-    best tier: a unique one is accepted; several are accepted only with a 2x notability margin
-    (multi-word queries, T1/T2 only). One-word queries and T3 never use the margin.
+    best tier: a unique one is accepted; several are accepted only with a notability margin
+    (`config.MARGIN_RATIOS`: T1 2x, T2 5x, one-word T1 10x, one-word T2 5x). T3 never uses it.
     """
     eligible = sorted((c for c in candidates if c.eligible and c.tier is not None), key=_sort_key)
     base = {

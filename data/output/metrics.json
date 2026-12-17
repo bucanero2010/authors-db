@@ -549,7 +549,7 @@
     "ambiguous_recall": {
       "correct": 0,
       "n": 0,
-      "precision": 0.0,
+      "precision": null,
       "wilson95": null
     },
     "by_confidence": {
@@ -615,7 +615,7 @@
     "status": "evaluated"
   },
   "provenance": {
-    "git_sha": "45d6bec27390248ab3321e45f31f6b5039c4a960",
+    "git_sha": "4a55ba2441edb4d7f672ffe684092bac8bd5f267",
     "http_cold_run": {
       "www.wikidata.org": {
         "cached": 48,
@@ -631,7 +631,7 @@
     "pipeline_version": "0.1.0",
     "retrieved_at_max": "2026-12-17T16:42:28Z",
     "retrieved_at_min": "2026-12-17T12:12:41Z",
-    "runs": 20
+    "runs": 21
   },
   "run_changes": {
     "by_transition": {

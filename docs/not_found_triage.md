@@ -1,6 +1,6 @@
 # Triaje de `not_found` y puerta de decisión de una segunda fuente
 
-Estado de `data/output/authors.db` (commit de la muestra de referencia).
+Estado de `data/output/authors.db` tras incorporar los autores corporativos.
 
 ## Filas `not_found`
 

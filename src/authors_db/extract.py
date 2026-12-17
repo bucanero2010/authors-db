@@ -148,8 +148,9 @@ def extract_author(
     if entity.get("is_organization"):
         entity_type = "organization"
 
+    organization = bool(entity.get("is_organization"))
     gender = None
-    for gender_qid in item_ids(entity, "P21"):
+    for gender_qid in [] if organization else item_ids(entity, "P21"):
         gender = config.GENDERS.get(gender_qid) or label_of(gender_qid)
         break
 
@@ -212,12 +213,12 @@ def extract_author(
 
     return AuthorRecord(
         fields=fields,
-        citizenships=pairs("P27"),
-        languages=pairs("P1412"),
-        pseudonyms=_strings(entity, "P742"),
+        citizenships=[] if organization else pairs("P27"),
+        languages=[] if organization else pairs("P1412"),
+        pseudonyms=[] if organization else _strings(entity, "P742"),
         facts=facts,
         works=[
             (q, *((titles_of(q) if titles_of else None) or (None, None)))
-            for q in notable_work_ids(entity)
+            for q in ([] if organization else notable_work_ids(entity))
         ],
     )

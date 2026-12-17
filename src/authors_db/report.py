@@ -199,7 +199,8 @@ def precision(conn, gold_path: Path = config.GOLD_PATH) -> dict:
 
     def stat(items: list[dict]) -> dict:
         ok = sum(o["correct"] for o in items)
-        return {"n": len(items), "correct": ok, "precision": _pct(ok, len(items)),
+        return {"n": len(items), "correct": ok,
+                "precision": _pct(ok, len(items)) if items else None,
                 "wilson95": wilson(ok, len(items))}  # fmt: skip
 
     by_split = {n: [o for o in outcomes if o["split"] == n] for n in ("holdout", "dev")}
@@ -280,7 +281,8 @@ def completeness(conn) -> dict:
             _one(
                 conn,
                 "SELECT COUNT(DISTINCT w.author_id) FROM author_notable_works w JOIN authors a"
-                " ON a.author_id = w.author_id WHERE a.confirmed = 1",
+                " ON a.author_id = w.author_id WHERE a.confirmed = 1"
+                " AND COALESCE(a.entity_type, '') <> 'organization'",
             ),
             total,
         )
