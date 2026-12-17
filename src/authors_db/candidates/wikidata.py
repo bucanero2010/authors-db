@@ -137,6 +137,12 @@ def _better(a: str | None, b: str | None) -> str | None:
 _DROPPED_CLAIM_KEYS = {"references", "qualifiers", "qualifiers-order"}
 
 
+def _homonym_heavy(candidates: list[base.Candidate]) -> bool:
+    exact_ineligible = [c for c in candidates if not c.eligible and c.match_type is not None
+                        and c.tier <= base.TIER_ORDER[base.T2_ALIAS]]  # fmt: skip
+    return len(exact_ineligible) >= config.HOMONYM_HEAVY_MIN
+
+
 def _slim(entity: dict) -> dict:
     """Keep only the claims we use, without references and qualifiers."""
     claims = {
@@ -275,13 +281,19 @@ class WikidataGenerator:
         return self._build(name_key(name), entity, 0, languages, None)
 
     def candidates(self, name: str) -> list[base.Candidate]:
+        query_key = name_key(name)
+        single = len(query_key.split()) == 1
+        limit = config.SEARCH_LIMIT_WIDE if single else config.SEARCH_LIMIT
+        built = self._collect(name, query_key, limit, single)
+        # Queries crowded by non-eligible homonyms (places, surnames, works: "Santa Teresa")
+        # push the real authors out of a 10-result page: search again with a wider page.
+        if limit < config.SEARCH_LIMIT_WIDE and _homonym_heavy(built):
+            built = self._collect(name, query_key, config.SEARCH_LIMIT_WIDE, single)
+        return built
+
+    def _collect(self, name: str, query_key: str, limit: int, single: bool) -> list[base.Candidate]:
         extra = script_language(name)
         search_languages = (*config.SEARCH_LANGUAGES, *([extra] if extra else []))
-        query_key = name_key(name)
-
-        limit = (
-            config.SEARCH_LIMIT_SINGLE_WORD if len(query_key.split()) == 1 else config.SEARCH_LIMIT
-        )
         ordered: list[str] = []
         hints: dict[str, str | None] = {}
         for language in search_languages:
@@ -295,7 +307,7 @@ class WikidataGenerator:
         # The fallback search only returns items typed as eligible. It runs when nothing
         # eligible was found and always for one-word queries, where the plain search is
         # crowded by places, surnames and works ("Machado" does not surface Manuel Machado).
-        if len(query_key.split()) == 1 or not any(c.eligible for c in built):
+        if single or not any(c.eligible for c in built):
             extra_ids = [q for q in self._fallback_search(name, limit) if q not in ordered]
             if extra_ids:
                 more = self.fetch_entities(extra_ids, search_languages)

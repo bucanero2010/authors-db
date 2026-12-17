@@ -71,7 +71,8 @@ MAXLAG = 5  # sent to the MediaWiki API so it can ask us to back off
 WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 SEARCH_LANGUAGES = ("es", "en")
 SEARCH_LIMIT = 10
-SEARCH_LIMIT_SINGLE_WORD = 20  # one-word queries ("Brontë") match many people
+SEARCH_LIMIT_WIDE = 20  # one-word queries ("Brontë") and homonym-heavy ones
+HOMONYM_HEAVY_MIN = 3  # exact-name non-eligible results that trigger a wide re-search
 ENTITY_BATCH = 50
 # Extra search/label language chosen from the script of the seed name.
 SCRIPT_LANGUAGES = {

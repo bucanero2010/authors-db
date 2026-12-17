@@ -136,3 +136,22 @@ def test_quoted_nickname_counts_as_an_alias():
         base.T2_ALIAS
     )
     assert match_tier("clarin", ["Leopoldo Alas"], [])[0] is None
+
+
+def test_homonym_heavy_query_is_searched_again_with_a_wide_page(wikidata, fixture_http):
+    # "Santa Teresa" returns many places; Teresa de Lisieux only shows up in the wide search.
+    found = wikidata.candidates("Santa Teresa")
+    eligible = {c.external_id for c in found if c.eligible}
+    assert {"Q174880", "Q181715"} <= eligible  # Teresa de Jesus and Teresa de Lisieux
+    wide = [
+        k
+        for k in fixture_http.requested
+        if '"wbsearchentities"' in k and "Santa Teresa" in k and '"limit": 20' in k
+    ]
+    assert wide
+
+
+def test_only_homonym_heavy_queries_use_the_wide_page(wikidata, fixture_http):
+    fixture_http.requested.clear()
+    wikidata.candidates("Tom Wolfe")
+    assert not any('"limit": 20' in k for k in fixture_http.requested)
