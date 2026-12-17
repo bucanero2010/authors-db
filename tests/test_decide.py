@@ -180,13 +180,43 @@ def test_single_word_unique_label_and_alias():
     assert (alias.status, alias.confidence, alias.reason) == (MATCHED, "medium", "unique_alias")
 
 
-def test_exact_unique_match_beats_fuzzy_rivals():
+def test_multi_word_exact_label_beats_fuzzy_rivals():
     rival = cand("Q2", tier=T3_FUZZY, sitelinks=400)
-    for single in (True, False):
-        d = decide([cand("Q1", tier="alias", sitelinks=3), rival], single_token=single)
-        assert (d.status, d.selected.external_id) == (MATCHED, "Q1")
-        d = decide([cand("Q1", sitelinks=3), rival], single_token=single)
-        assert (d.status, d.selected.external_id) == (MATCHED, "Q1")
+    d = decide([cand("Q1", sitelinks=3), rival])
+    assert (d.status, d.selected.external_id, d.reason) == (MATCHED, "Q1", "unique_label")
+
+
+def test_margin_ratio_by_match_type_and_word_count():
+    def run_case(tier, ratio, single, rival_tier=T3_FUZZY):
+        winner = cand("Q1", tier=tier, sitelinks=10 * ratio)
+        rival = cand("Q2", tier=rival_tier, sitelinks=10)
+        return decide([winner, rival], single_token=single)
+
+    # (tier, words) -> required ratio: T1 multi 2x, T2 5x, T1 single 10x, T2 single 5x
+    for tier, single, required in (("label", False, 2), ("alias", False, 5),
+                                   ("label", True, 10), ("alias", True, 5)):  # fmt: skip
+        ok = run_case(
+            tier, required, single, "label" if tier == "label" and not single else T3_FUZZY
+        )
+        assert ok.status == MATCHED and ok.reason == "notability_margin", (tier, single)
+        assert ok.confidence == "medium"
+        assert f"ratio={required:.1f}" in ok.detail
+        low = run_case(
+            tier, required - 0.5, single, "label" if tier == "label" and not single else T3_FUZZY
+        )
+        assert low.status == AMBIGUOUS, (tier, single)
+
+
+def test_no_fuzzy_candidate_is_ever_accepted_by_margin():
+    d = decide([cand("Q1", tier=T3_FUZZY, sitelinks=1000), cand("Q2", tier=T3_FUZZY, sitelinks=1)])
+    assert d.status == AMBIGUOUS
+    d = decide([cand("Q1", tier=T3_FUZZY, sitelinks=1000)], single_token=True)
+    assert d.status == AMBIGUOUS
+
+
+def test_alias_must_beat_a_strong_fuzzy_rival():
+    d = decide([cand("Q1", tier="alias", sitelinks=110), cand("Q2", tier=T3_FUZZY, sitelinks=88)])
+    assert d.status == AMBIGUOUS
 
 
 def test_fuzzy_rivals_count_only_without_an_exact_match():
@@ -445,9 +475,23 @@ def test_french_one_word_pen_names_stay_matched(wikidata, name, qid):
     assert d.confidence in ("high", "medium")
 
 
-def test_stendhal_and_moliere_are_unique_label(wikidata):
-    assert run1(wikidata, "Stendhal").reason == "unique_label"
-    assert run1(wikidata, "Molière").reason == "unique_label"
+@pytest.mark.parametrize("name", ["Voltaire", "Petrarca", "Eurípides", "Safo", "Heródoto"])
+def test_one_word_pen_names_matched_by_a_ten_fold_margin(wikidata, name):
+    d = run1(wikidata, name)
+    assert (d.status, d.reason, d.confidence) == (MATCHED, "notability_margin", "medium")
+    ratio = float(d.detail.split("ratio=")[1].split()[0])
+    assert ratio >= 10
+
+
+def test_santa_teresa_is_ambiguous_with_teresa_de_lisieux_listed(wikidata):
+    d = run(wikidata, "Santa Teresa")
+    assert d.status == AMBIGUOUS
+    assert {"Q174880", "Q181715"} <= {c.external_id for c in d.candidates if c.eligible}
+
+
+@pytest.mark.parametrize("name", ["Guillén", "Goytisolo", "Machado", "Brontë"])
+def test_close_one_word_namesakes_stay_ambiguous(wikidata, name):
+    assert run1(wikidata, name).status == AMBIGUOUS
 
 
 @pytest.mark.parametrize(

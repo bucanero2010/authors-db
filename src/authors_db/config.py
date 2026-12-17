@@ -131,10 +131,15 @@ KEPT_PROPERTIES = (
 )  # fmt: skip
 
 # Decision rules (see docs/decisions.md)
-MARGIN_RATIO = 2  # best of several eligible needs >= 2x the sitelinks of the runner-up
-# One-word T1 queries with several eligible candidates ("Voltaire": 259 vs 20 sitelinks) need a
-# far larger margin than multi-word ones; everything else one-word is sent to review.
-SINGLE_TOKEN_MARGIN_RATIO = 10
+# Notability margin: sitelinks the winner needs over the strongest rival, by match type
+# and by whether the query has one word or several. T3 (fuzzy) is never accepted by margin.
+# These values come from the iteration-3 decision and are not tuned on the seed output.
+MARGIN_RATIOS = {
+    ("label", False): 2,  # T1, several words
+    ("alias", False): 5,  # T2 exact alias
+    ("label", True): 10,  # T1, one word (Voltaire, Petrarca, Eurípides, Safo, Heródoto)
+    ("alias", True): 5,  # T2, one word
+}
 NOTORIETY_RATIO = 3  # a non-eligible T1 namesake with >= 3x sitelinks makes the row ambiguous
 YEAR_TOLERANCE = 1  # years of difference tolerated between seed hint and Wikidata
 MAX_STORED_INELIGIBLE = 3  # every eligible candidate is stored; ineligible ones are capped

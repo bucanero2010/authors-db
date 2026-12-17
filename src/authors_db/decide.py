@@ -112,6 +112,7 @@ def decide(
         return Decision(AMBIGUOUS, reason, source=pool[0].source, detail=detail, **base)
 
     chosen = pool[0]
+    detail = f"tier {chosen.match_type}, pool of {len(pool)}"
     if best_tier == TIER_ORDER[T3_FUZZY]:
         if single_token:
             return ambiguous(SINGLE_TOKEN_NONUNIQUE, "one-word query matched only fuzzily")
@@ -119,29 +120,32 @@ def decide(
             reason = FUZZY_SUBSET if any(c.fuzzy_subset for c in pool) else MULTIPLE_ELIGIBLE
             return ambiguous(reason, "several fuzzy candidates, no notability margin for T3")
         reason, confidence = UNIQUE_FUZZY, MEDIUM
-    elif single_token:
-        if best_tier == TIER_ORDER[T1_LABEL] and len(pool) == 1:
-            reason, confidence = UNIQUE_LABEL, HIGH
-        elif best_tier == TIER_ORDER[T1_LABEL] and pool[
-            0
-        ].sitelinks >= config.SINGLE_TOKEN_MARGIN_RATIO * max(pool[1].sitelinks, 1):
-            reason, confidence = NOTABILITY_MARGIN, MEDIUM
-        elif best_tier == TIER_ORDER[T2_ALIAS] and len(pool) == 1:
-            reason, confidence = UNIQUE_ALIAS, MEDIUM
-        else:
-            return ambiguous(SINGLE_TOKEN_NONUNIQUE, "one-word query without a unique match")
-    elif len(pool) == 1:
-        reason = UNIQUE_LABEL if best_tier == TIER_ORDER[T1_LABEL] else UNIQUE_ALIAS
-        confidence = HIGH
     else:
-        first, second = pool[0], pool[1]
-        if (
-            first.sitelinks > second.sitelinks
-            and first.sitelinks >= config.MARGIN_RATIO * second.sitelinks
-        ):
-            reason, confidence = NOTABILITY_MARGIN, MEDIUM
+        tier_name = T1_LABEL if best_tier == TIER_ORDER[T1_LABEL] else T2_ALIAS
+        required = config.MARGIN_RATIOS[(tier_name, single_token)]
+        everyone_else = [c for c in eligible if c is not chosen]
+        # Who the winner must beat: a multi-word exact label (T1) is an identification on its
+        # own and only competes with same-tier candidates; aliases and one-word names compete
+        # with every other eligible candidate, fuzzy ones included.
+        wide = single_token or tier_name == T2_ALIAS
+        rivals = everyone_else if wide else pool[1:]
+        if not rivals:
+            reason = UNIQUE_LABEL if tier_name == T1_LABEL else UNIQUE_ALIAS
+            confidence = MEDIUM if (single_token and tier_name == T2_ALIAS) else HIGH
         else:
-            return ambiguous(MULTIPLE_ELIGIBLE, "several eligible candidates, no clear margin")
+            top = max(rivals, key=lambda c: c.sitelinks)
+            observed = chosen.sitelinks / top.sitelinks if top.sitelinks else float("inf")
+            if chosen.sitelinks > top.sitelinks and observed >= required:
+                reason, confidence = NOTABILITY_MARGIN, MEDIUM
+                detail = (
+                    f"ratio={observed:.1f} (required {required}x for "
+                    f"{'one-word ' if single_token else ''}{tier_name}) over {top.external_id}"
+                )
+            else:
+                return ambiguous(
+                    SINGLE_TOKEN_NONUNIQUE if single_token else MULTIPLE_ELIGIBLE,
+                    f"ratio={observed:.1f} below the required {required}x over {top.external_id}",
+                )
 
     rival = next(
         (
@@ -170,6 +174,6 @@ def decide(
         source=chosen.source,
         match_type=chosen.match_type,
         confidence=confidence,
-        detail=f"tier {chosen.match_type}, pool of {len(pool)}",
+        detail=detail,
         **base,
     )
