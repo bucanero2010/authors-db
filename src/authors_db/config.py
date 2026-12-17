@@ -70,6 +70,12 @@ MAXLAG = 5  # sent to the MediaWiki API so it can ask us to back off
 # Wikidata
 WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 SEARCH_LANGUAGES = ("es", "en")
+# Languages whose search-hit hints (match.type/text) are trusted besides the searched ones.
+# Minority-language entries hold stray labels (Thomas Hardy has "Thomas Mann" in `hif`), so
+# only "mul" (multilingual) and large, well-curated languages are accepted.
+TRUSTED_HINT_LANGUAGES = (
+    "mul", "ca", "gl", "pt", "pt-br", "fr", "de", "it", "nl", "ru", "pl", "sv", "la",
+)  # fmt: skip
 SEARCH_LIMIT = 10
 SEARCH_LIMIT_WIDE = 20  # one-word queries ("Brontë") and homonym-heavy ones
 HOMONYM_HEAVY_MIN = 3  # exact-name non-eligible results that trigger a wide re-search

@@ -114,13 +114,19 @@ def is_strict_subset(query_key: str, labels: list[str], aliases: list[str]) -> b
     return key is not None and set(query_key.split()) < set(key.split())
 
 
-def search_tier(query_key: str, hit: dict) -> str | None:
+def search_tier(query_key: str, hit: dict, languages: tuple[str, ...] | None = None) -> str | None:
     """Tier implied by a wbsearchentities hit whose matched text equals the query exactly.
 
-    The API matches terms in any language, so this catches labels and aliases in languages
-    we do not download (e.g. "Mary Wollstonecraft Godwin" is an alias of Mary Shelley).
+    The hint is trusted only when `match.language` is a searched or trusted language: minority
+    languages hold stray labels (Thomas Hardy has "Thomas Mann" in `hif`). Labels and aliases
+    in the downloaded languages are tiered from the entity itself, not from this hint.
     """
     match = hit.get("match", {})
+    if languages is not None and match.get("language") not in (
+        *languages,
+        *config.TRUSTED_HINT_LANGUAGES,
+    ):
+        return None
     if (
         match.get("type") in (base.T1_LABEL, base.T2_ALIAS)
         and name_key(match.get("text", "")) == query_key
@@ -300,7 +306,9 @@ class WikidataGenerator:
             for hit in self._search(name, language, limit):
                 if hit["id"] not in ordered:
                     ordered.append(hit["id"])
-                hints[hit["id"]] = _better(hints.get(hit["id"]), search_tier(query_key, hit))
+                hints[hit["id"]] = _better(
+                    hints.get(hit["id"]), search_tier(query_key, hit, search_languages)
+                )
         entities = self.fetch_entities(ordered, search_languages) if ordered else {}
         built = self._rank(query_key, entities, ordered, search_languages, hints)
 

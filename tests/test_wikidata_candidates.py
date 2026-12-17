@@ -27,7 +27,7 @@ def test_config_qids_match_wikidata_labels():
     [
         ("Ellis Bell", "Q80137", base.T2_ALIAS),
         ("J. D. Robb", "Q231356", base.T2_ALIAS),
-        ("Фёдор Достоевский", "Q991", base.T1_LABEL),
+        ("Фёдор Достоевский", "Q991", base.T2_ALIAS),
         ("Fiódor Dostoievski", "Q991", base.T1_LABEL),
         ("Dostoyevsky", "Q991", base.T2_ALIAS),
         ("Lucila Godoy Alcayaga", "Q80871", base.T2_ALIAS),

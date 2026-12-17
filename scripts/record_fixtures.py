@@ -29,6 +29,8 @@ CASES = [
     "Mary Wollstonecraft Godwin",
     "Tom Wolfe",
     "Thomas Wolfe",
+    "Thomas Mann",
+    "Ma Jian",
     "Michael Jackson",
     "John Gardner",
     "Shelley",

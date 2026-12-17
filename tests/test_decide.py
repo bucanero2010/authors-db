@@ -561,3 +561,12 @@ def test_variant_that_does_not_match_leaves_not_found():
 
     decision, _ = chain.resolve_name("Carlos Nadie", None, [Empty()])
     assert decision.status == NOT_FOUND
+
+
+@pytest.mark.parametrize(("name", "qid"), [("Thomas Mann", "Q37030"), ("Ma Jian", "Q389454")])
+def test_stray_search_hint_in_unsearched_language_is_ignored(wikidata, name, qid):
+    # wbsearchentities returns Thomas Hardy (Q132805) with match.language="hif" and text
+    # "Thomas Mann"; trusting that hint made the rival a T1 and Mann ambiguous.
+    d = run(wikidata, name)
+    assert d.status == MATCHED
+    assert d.selected.external_id == qid
