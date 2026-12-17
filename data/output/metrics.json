@@ -1,37 +1,421 @@
 {
   "candidates": {
-    "ambiguous_with_two_eligible": 5,
-    "ambiguous_with_two_eligible_pct": 1.0,
-    "authors_confirmed": 554,
-    "authors_unconfirmed": 11,
+    "ambiguous_valid": 18,
+    "ambiguous_valid_pct": 1.0,
+    "authors_confirmed": 553,
+    "authors_unconfirmed": 28,
     "automatic_matches_with_non_eligible": 0,
-    "mean_per_ambiguous": 5.0,
-    "mean_per_resolution": 4.07,
+    "mean_per_ambiguous": 6.78,
+    "mean_per_resolution": 3.73,
     "rejected_by_reason": {
-      "occupation": 330,
-      "type": 1533
+      "occupation": 294,
+      "type": 1215
     },
-    "total_rows": 2651
+    "total_rows": 2426
   },
   "completeness": {
-    "confirmed_authors": 554,
+    "confirmed_authors": 553,
     "fields": {
       "birth_year": 0.9711,
-      "bne_id": 0.9477,
+      "bne_id": 0.9476,
       "citizenship": 0.9783,
-      "death_year": 0.7094,
+      "death_year": 0.7107,
       "description": 1.0,
       "gender": 0.9946,
       "isni": 0.9964,
       "language": 0.9964,
       "name_en": 0.9801,
-      "name_es": 0.944,
-      "openlibrary_id": 0.9639,
-      "pseudonym": 0.2653,
+      "name_es": 0.9439,
+      "openlibrary_id": 0.9638,
+      "pseudonym": 0.2658,
       "viaf": 1.0,
       "wikipedia_en": 0.9982,
       "wikipedia_es": 0.9675
     }
+  },
+  "conflict_examples": {
+    "birth": [
+      {
+        "author_id": "wd:Q1392121",
+        "name": "Graciliano Ramos",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1892-10-02"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1892-10-27"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q155106",
+        "name": "Arturo Pérez-Reverte",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1951-11-25"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1951-12-25"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q180626",
+        "name": "Jin Yong",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1924-02-06"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1924-03-10"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q184906",
+        "name": "Nâzım Hikmet",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1901-11-30"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1902-01-15"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q188838",
+        "name": "Roberto Arlt",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1900-04-02"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1900-04-26"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q197155",
+        "name": "Eileen Chang",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1920-09-09"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1920-09-20"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1920-09-30"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 9,
+            "rank": "normal",
+            "value": "+1921"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q2020488",
+        "name": "Bapsi Sidhwa",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 9,
+            "rank": "normal",
+            "value": "+1936"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1938-08-11"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1939-08-11"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q238557",
+        "name": "Alfonsina Storni",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1892-05-22"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1892-05-29"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q260862",
+        "name": "Rosario Castellanos",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 9,
+            "rank": "normal",
+            "value": "+1924"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1925-05-25"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q270837",
+        "name": "Tsitsi Dangarembga",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1959-02-04"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1959-02-14"
+          }
+        ]
+      }
+    ],
+    "death": [
+      {
+        "author_id": "wd:Q155845",
+        "name": "Chinua Achebe",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+2013-03-21"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+2013-03-22"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q157309",
+        "name": "Simone Weil",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1943-08-23"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1943-08-24"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q201538",
+        "name": "Edward Said",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+2003-09-24"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+2003-09-25"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q234819",
+        "name": "Alice Munro",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+2024-05-13"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+2024-05-14"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q239910",
+        "name": "Shirley Jackson",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1965-08-08"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1965-09-08"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q268582",
+        "name": "Carmen Martín Gaite",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+2000-07-22"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+2000-07-23"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q275175",
+        "name": "Witold Gombrowicz",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1969-07-24"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1969-07-25"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q297532",
+        "name": "Roberto Bolaño",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+2003-07-14"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+2003-07-15"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q3080325",
+        "name": "Ismat Chughtai",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1991-10-24"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 9,
+            "rank": "normal",
+            "value": "+1992"
+          }
+        ]
+      },
+      {
+        "author_id": "wd:Q311526",
+        "name": "Saki",
+        "values": [
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1916-11-13"
+          },
+          {
+            "calendar": "gregorian",
+            "precision": 11,
+            "rank": "normal",
+            "value": "+1916-11-14"
+          }
+        ]
+      }
+    ]
   },
   "consistency": {
     "birth_conflicts": 22,
@@ -41,51 +425,46 @@
     "lifespan_over_limit": 0
   },
   "coverage": {
-    "ambiguous": 5,
-    "ambiguous_pct": 0.0078,
+    "ambiguous": 18,
+    "ambiguous_pct": 0.0281,
+    "automatic": {
+      "ambiguous_pct": 0.0281,
+      "by_status": {
+        "ambiguous": 18,
+        "matched": 620,
+        "not_found": 3
+      },
+      "coverage": 0.9672,
+      "not_found_pct": 0.0047
+    },
     "by_source": {
-      "wikidata-alias": 52,
-      "wikidata-fuzzy": 6,
+      "wikidata-alias": 48,
+      "wikidata-fuzzy": 2,
       "wikidata-label": 570
     },
     "by_status": {
-      "ambiguous": 5,
-      "matched": 628,
-      "not_found": 8
+      "ambiguous": 18,
+      "matched": 620,
+      "not_found": 3
     },
-    "coverage": 0.9797,
-    "coverage_wikidata_only": 0.9797,
-    "matched": 628,
+    "corrected": {
+      "ambiguous_pct": 0.0281,
+      "coverage": 0.9672,
+      "not_found_pct": 0.0047
+    },
+    "coverage": 0.9672,
+    "coverage_wikidata_only": 0.9672,
+    "matched": 620,
     "multi_author_parts_by_status": {
       "matched": 2
     },
-    "not_found": 8,
-    "not_found_pct": 0.0125,
+    "not_found": 3,
+    "not_found_pct": 0.0047,
     "not_found_rows": [
-      {
-        "normalized_name": "John Williams",
-        "raw_name": "John Williams",
-        "seed_id": 294
-      },
-      {
-        "normalized_name": "Fígaro",
-        "raw_name": "Fígaro",
-        "seed_id": 342
-      },
-      {
-        "normalized_name": "Sapphire",
-        "raw_name": "Sapphire",
-        "seed_id": 370
-      },
       {
         "normalized_name": "Lucía Benavente Ortuño",
         "raw_name": "Lucía Benavente Ortuño",
         "seed_id": 485
-      },
-      {
-        "normalized_name": "Carlos Dickens",
-        "raw_name": "Carlos Dickens",
-        "seed_id": 496
       },
       {
         "normalized_name": "Cide Hamete Benengeli",
@@ -96,23 +475,14 @@
         "normalized_name": "Tomás Ibarrola Sáenz",
         "raw_name": "Tomás Ibarrola Sáenz",
         "seed_id": 556
-      },
-      {
-        "normalized_name": "Guillermo Shakespeare",
-        "raw_name": "Guillermo Shakespeare",
-        "seed_id": 635
       }
     ],
     "person_rows": 641,
     "secondary_pct": 0.0
   },
   "duplicates": {
-    "author_groups": 63,
+    "author_groups": 59,
     "largest": [
-      {
-        "author_id": "wd:Q5878",
-        "rows": 4
-      },
       {
         "author_id": "wd:Q892",
         "rows": 4
@@ -120,14 +490,6 @@
       {
         "author_id": "wd:Q909",
         "rows": 4
-      },
-      {
-        "author_id": "wd:Q991",
-        "rows": 4
-      },
-      {
-        "author_id": "wd:Q127332",
-        "rows": 3
       },
       {
         "author_id": "wd:Q174880",
@@ -142,32 +504,44 @@
         "rows": 3
       },
       {
+        "author_id": "wd:Q5878",
+        "rows": 3
+      },
+      {
         "author_id": "wd:Q7243",
         "rows": 3
       },
       {
-        "author_id": "wd:Q1067",
+        "author_id": "wd:Q991",
+        "rows": 3
+      },
+      {
+        "author_id": "wd:Q12706",
+        "rows": 2
+      },
+      {
+        "author_id": "wd:Q127332",
         "rows": 2
       }
     ],
     "name_keys_with_several_authors": [],
-    "rows_in_groups": 139
+    "rows_in_groups": 128
   },
   "overrides": {
     "applied": {},
     "rows_decided_by_override": 0,
     "stale": [],
     "status_automatic_only": {
-      "ambiguous": 5,
-      "matched": 630,
+      "ambiguous": 18,
+      "matched": 622,
       "not_an_author": 8,
-      "not_found": 8
+      "not_found": 3
     },
     "status_with_overrides": {
-      "ambiguous": 5,
-      "matched": 630,
+      "ambiguous": 18,
+      "matched": 622,
       "not_an_author": 8,
-      "not_found": 8
+      "not_found": 3
     }
   },
   "precision": {
@@ -175,7 +549,7 @@
     "status": "pending"
   },
   "provenance": {
-    "git_sha": "d1ca952a7d3edbf116f7aae467f8c69e7bd3d75c",
+    "git_sha": "f5a77357c4b42fb5bb5935554f34d05f6429312f",
     "http_cold_run": {
       "www.wikidata.org": {
         "cached": 48,
@@ -184,33 +558,178 @@
     },
     "http_last_run": {
       "www.wikidata.org": {
-        "cached": 1939,
+        "cached": 2040,
         "requests": 0
       }
     },
     "pipeline_version": "0.1.0",
-    "retrieved_at_max": "2026-12-17T12:55:47Z",
+    "retrieved_at_max": "2026-12-17T13:18:20Z",
     "retrieved_at_min": "2026-12-17T12:12:41Z",
-    "runs": 5
+    "runs": 7
+  },
+  "run_changes": {
+    "by_transition": {
+      "matched -> ambiguous": 10,
+      "not_found -> ambiguous": 3,
+      "not_found -> matched": 2
+    },
+    "changes": [
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": "wd:Q312747",
+        "old_status": "matched",
+        "part_no": 0,
+        "raw_name": "Clarín",
+        "seed_id": 8
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": "wd:Q5878",
+        "old_status": "matched",
+        "part_no": 0,
+        "raw_name": "Gabo",
+        "seed_id": 211
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": "wd:Q991",
+        "old_status": "matched",
+        "part_no": 0,
+        "raw_name": "Dostoyevsky",
+        "seed_id": 290
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": null,
+        "old_status": "not_found",
+        "part_no": 0,
+        "raw_name": "John Williams",
+        "seed_id": 294
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": "wd:Q57311",
+        "old_status": "matched",
+        "part_no": 0,
+        "raw_name": "Juan Manuel",
+        "seed_id": 327
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": null,
+        "old_status": "not_found",
+        "part_no": 0,
+        "raw_name": "Fígaro",
+        "seed_id": 342
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": null,
+        "old_status": "not_found",
+        "part_no": 0,
+        "raw_name": "Sapphire",
+        "seed_id": 370
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": "wd:Q243771",
+        "old_status": "matched",
+        "part_no": 0,
+        "raw_name": "Machado",
+        "seed_id": 430
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": "wd:Q464264",
+        "old_status": "matched",
+        "part_no": 0,
+        "raw_name": "Rosalía",
+        "seed_id": 479
+      },
+      {
+        "new_author_id": "wd:Q5686",
+        "new_status": "matched",
+        "old_author_id": null,
+        "old_status": "not_found",
+        "part_no": 0,
+        "raw_name": "Carlos Dickens",
+        "seed_id": 496
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": "wd:Q353762",
+        "old_status": "matched",
+        "part_no": 0,
+        "raw_name": "Goytisolo",
+        "seed_id": 515
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": "wd:Q59837",
+        "old_status": "matched",
+        "part_no": 0,
+        "raw_name": "Guillén",
+        "seed_id": 547
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": "wd:Q127332",
+        "old_status": "matched",
+        "part_no": 0,
+        "raw_name": "Brontë",
+        "seed_id": 578
+      },
+      {
+        "new_author_id": "wd:Q692",
+        "new_status": "matched",
+        "old_author_id": null,
+        "old_status": "not_found",
+        "part_no": 0,
+        "raw_name": "Guillermo Shakespeare",
+        "seed_id": 635
+      },
+      {
+        "new_author_id": null,
+        "new_status": "ambiguous",
+        "old_author_id": "wd:Q1067",
+        "old_status": "matched",
+        "part_no": 0,
+        "raw_name": "Dante",
+        "seed_id": 645
+      }
+    ],
+    "run_id": 6
   },
   "thresholds": [
     {
-      "check": "Cobertura con Wikidata sola >= 90 %",
+      "check": "Cobertura automatica con Wikidata sola >= 90 %",
       "ok": true,
-      "value": 0.9797
+      "value": 0.9672
     },
     {
-      "check": "Ambiguos <= 5 %",
+      "check": "Ambiguos automaticos <= 5 %",
       "ok": true,
-      "value": 0.0078
+      "value": 0.0281
     },
     {
-      "check": "No encontrados <= 3 %",
+      "check": "No encontrados automaticos <= 3 %",
       "ok": true,
-      "value": 0.0125
+      "value": 0.0047
     },
     {
-      "check": "100 % de ambiguos con >= 2 candidatos elegibles",
+      "check": "100 % de ambiguos con >= 2 candidatos, >= 1 elegible y ninguno seleccionado",
       "ok": true,
       "value": 1.0
     },
@@ -239,10 +758,10 @@
       "placeholder": 5
     },
     "by_status": {
-      "ambiguous": 5,
-      "matched": 630,
+      "ambiguous": 18,
+      "matched": 622,
       "not_an_author": 8,
-      "not_found": 8
+      "not_found": 3
     },
     "resolutions": 651,
     "seed_names": 650,

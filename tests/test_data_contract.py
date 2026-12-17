@@ -231,3 +231,120 @@ def test_not_an_author(conn, raw):
 @pytest.mark.parametrize("raw", ["Tomás Ibarrola Sáenz", "Lucía Benavente Ortuño"])
 def test_invented_authors_not_found(conn, raw):
     assert resolve(conn, raw)["status"] == "not_found"
+
+
+# --- iteration 2 invariants --------------------------------------------------------------------
+
+
+def test_n_eligible_found_equals_stored_eligible(conn):
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM resolutions r WHERE n_eligible_found <> (SELECT COUNT(*) FROM"
+            " resolution_candidates c WHERE c.seed_id = r.seed_id AND c.part_no = r.part_no"
+            " AND c.eligible = 1)",
+        )
+        == 0
+    )
+
+
+def test_at_most_three_ineligible_candidates_per_row(conn):
+    assert (
+        scalar(
+            conn,
+            "SELECT COALESCE(MAX(n), 0) FROM (SELECT COUNT(*) n FROM resolution_candidates"
+            " WHERE eligible = 0 GROUP BY seed_id, part_no)",
+        )
+        <= 3
+    )
+
+
+def test_reasons_are_always_present(conn):
+    assert scalar(conn, "SELECT COUNT(*) FROM resolutions WHERE reason IS NULL") == 0
+
+
+def test_no_fuzzy_match_through_the_notability_margin(conn):
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM resolutions WHERE decided_by = 'rules' AND status = 'matched'"
+            " AND match_type = 'fuzzy' AND reason = 'notability_margin'",
+        )
+        == 0
+    )
+
+
+def test_notability_margin_is_always_medium(conn):
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM resolutions WHERE reason = 'notability_margin'"
+            " AND confidence <> 'medium'",
+        )
+        == 0
+    )
+
+
+def test_one_word_matches_are_unique_or_have_a_huge_margin(conn):
+    # Single-word names are accepted only as a unique T1/T2 (unique_*) or, for T1, with the
+    # documented 10x margin (e.g. Voltaire); never through any other path.
+    rows = conn.execute(
+        "SELECT s.raw_name, r.reason FROM resolutions r JOIN seed_names s ON s.seed_id ="
+        " r.seed_id WHERE r.status = 'matched' AND r.decided_by = 'rules'"
+        " AND instr(r.name, ' ') = 0 AND r.reason NOT IN ('unique_label', 'unique_alias')"
+    ).fetchall()
+    assert {r["reason"] for r in rows} <= {"notability_margin"}
+    assert len(rows) <= 5
+
+
+def test_not_found_has_no_eligible_candidate(conn):
+    assert (
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM resolutions WHERE status = 'not_found' AND n_eligible_found > 0",
+        )
+        == 0
+    )
+
+
+def test_one_word_and_partial_names_stay_ambiguous(conn):
+    for raw in ("Juan Manuel", "Rosalía", "Dante", "Brontë", "Guillén", "Goytisolo", "Machado"):
+        assert resolve(conn, raw)["status"] == "ambiguous", raw
+    juan = scalar(
+        conn,
+        "SELECT COUNT(*) FROM resolution_candidates c JOIN seed_names s ON s.seed_id = c.seed_id"
+        " WHERE s.raw_name = 'Juan Manuel' AND c.qid = 'Q57311' AND c.is_selected = 0",
+    )
+    assert juan == 1
+
+
+def test_machado_candidates_include_antonio_and_manuel(conn):
+    qids = {
+        r[0]
+        for r in conn.execute(
+            "SELECT c.qid FROM resolution_candidates c JOIN seed_names s ON s.seed_id = c.seed_id"
+            " WHERE s.raw_name = 'Machado' AND c.eligible = 1"
+        )
+    }
+    assert {"Q243771", "Q577495"} <= qids  # Antonio and Manuel Machado
+
+
+def test_homonym_cases_are_in_the_review_queue():
+    with open(config.OUTPUT_DIR / "review_queue.csv", encoding="utf-8", newline="") as handle:
+        names = {row["raw_name"] for row in csv.DictReader(handle)}
+    assert {"Michael Jackson", "John Williams", "Sapphire", "Fígaro"} <= names
+
+
+def test_translated_given_names_resolve_with_medium_confidence(conn):
+    for raw, qid in (("Carlos Dickens", "Q5686"), ("Guillermo Shakespeare", "Q692")):
+        row = conn.execute(
+            "SELECT r.reason, r.confidence, a.qid FROM seed_names s JOIN resolutions r ON"
+            " r.seed_id = s.seed_id LEFT JOIN authors a ON a.author_id = r.author_id"
+            " WHERE s.raw_name = ?",
+            (raw,),
+        ).fetchone()
+        assert (row["qid"], row["reason"], row["confidence"]) == (
+            qid,
+            "given_name_variant",
+            "medium",
+        )

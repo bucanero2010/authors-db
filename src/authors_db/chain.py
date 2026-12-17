@@ -212,6 +212,7 @@ def resolve_row(
         decision, candidates = resolve_name(unit.normalized_name, unit.hint_years, generators)
         override = None
         if unit.name_key in overrides:
+            rules_status = decision.status
             decision, override = apply_override(
                 decision,
                 candidates,
@@ -222,6 +223,8 @@ def resolve_row(
                 unit.normalized_name,
                 report,
             )
+            if override is not None:
+                decision.rules_status = rules_status
         resolutions.append(
             Resolution(
                 row.seed_id, part_no, unit.normalized_name, unit.name_key, decision, override

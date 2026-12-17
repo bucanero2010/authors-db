@@ -51,8 +51,10 @@ def run(offline: bool = False, limit: int | None = None) -> dict:
     labels = generator.fetch_labels(label_ids)
     records = store.build_records(resolutions, labels.get)
 
+    previous = store.Store.snapshot(config.DB_PATH) if not limit else {}
     db = store.Store()
     db.save(rows, resolutions, records)
+    changes = db.diff_against(previous) if previous else []
     counts = export.export_all(db.conn)
 
     status = Counter(r.decision.status for r in resolutions)
@@ -65,7 +67,9 @@ def run(offline: bool = False, limit: int | None = None) -> dict:
         "overrides_applied": dict(report.applied),
         "overrides_stale": report.stale,
     }
-    db.record_run(git_sha(), metrics, config.PIPELINE_VERSION)
+    metrics["rows_changed_vs_previous_run"] = len(changes)
+    run_id = db.record_run(git_sha(), metrics, config.PIPELINE_VERSION)
+    db.record_changes(run_id, changes)
     db.close()
     for stale in report.stale:
         log.warning("stale override: %s", stale)

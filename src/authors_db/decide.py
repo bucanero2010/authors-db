@@ -49,6 +49,7 @@ class Decision:
     n_eligible_found: int = 0
     detail: str = ""
     decided_by: str = "rules"
+    rules_status: str | None = None  # status given by the rules before an override changed it
 
 
 def _sort_key(candidate: Candidate) -> tuple:

@@ -71,7 +71,7 @@ class Store:
         """Databases from an older schema are rebuilt: derived tables are dropped (the run
         history in `runs` is kept) and recreated by the schema script."""
         columns = {r["name"] for r in self.conn.execute("PRAGMA table_info(resolutions)")}
-        if columns and not {"n_eligible_found", "reason_detail"} <= columns:
+        if columns and not {"n_eligible_found", "reason_detail", "rules_status"} <= columns:
             for view in ("v_seed_enriched", "v_review_queue"):
                 self.conn.execute(f"DROP VIEW IF EXISTS {view}")
             for table in (
@@ -157,11 +157,12 @@ class Store:
             conn.execute(
                 "INSERT INTO resolutions (seed_id, part_no, status, author_id, source, match_type,"
                 " confidence, decided_by, n_candidates, n_eligible_found, pipeline_version, name,"
-                " reason, reason_detail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " reason, reason_detail, rules_status)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (res.seed_id, res.part_no, d.status, author_id, d.source, d.match_type,
                  d.confidence, d.decided_by, d.n_candidates, d.n_eligible_found, pipeline_version,
                  res.name,
-                 d.reason, d.detail),
+                 d.reason, d.detail, d.rules_status or d.status),
             )  # fmt: skip
             selected_id = d.selected.external_id if d.selected is not None else None
             for rank, cand in enumerate(d.candidates, start=1):
@@ -174,6 +175,46 @@ class Store:
                      cand.reject_reason, cand.label, cand.description,
                      int(selected_id is not None and cand.external_id == selected_id)),
                 )  # fmt: skip
+
+    @staticmethod
+    def snapshot(path: Path | str) -> dict[tuple[int, int], tuple[str, str | None, str]]:
+        """(seed_id, part_no) -> (status, author_id, raw_name) of an earlier database."""
+        path = Path(path)
+        if not path.exists():
+            return {}
+        conn = sqlite3.connect(path)
+        try:
+            rows = conn.execute(
+                "SELECT r.seed_id, r.part_no, r.status, r.author_id, s.raw_name FROM resolutions r"
+                " JOIN seed_names s ON s.seed_id = r.seed_id"
+            ).fetchall()
+        except sqlite3.DatabaseError:
+            return {}
+        finally:
+            conn.close()
+        return {(r[0], r[1]): (r[2], r[3], r[4]) for r in rows}
+
+    def diff_against(self, previous: dict) -> list[tuple]:
+        """Rows whose status or author_id differ from a snapshot (new rows count as changes)."""
+        changes = []
+        for r in self.conn.execute(
+            "SELECT r.seed_id, r.part_no, r.status, r.author_id, s.raw_name FROM resolutions r"
+            " JOIN seed_names s ON s.seed_id = r.seed_id ORDER BY r.seed_id, r.part_no"
+        ):
+            old = previous.get((r["seed_id"], r["part_no"]))
+            if old is None or (old[0], old[1]) != (r["status"], r["author_id"]):
+                changes.append(
+                    (r["seed_id"], r["part_no"], r["raw_name"], old[0] if old else None,
+                     r["status"], old[1] if old else None, r["author_id"])
+                )  # fmt: skip
+        return changes
+
+    def record_changes(self, run_id: int, changes: list[tuple]) -> None:
+        with self.conn:
+            self.conn.executemany(
+                "INSERT OR REPLACE INTO run_changes VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                [(run_id, *c) for c in changes],
+            )
 
     def record_run(self, git_sha: str | None, metrics: dict, pipeline_version: str) -> int:
         with self.conn:

@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS resolutions (
         'single_token_nonunique', 'fuzzy_subset', 'notable_ineligible_homonym',
         'year_hint_mismatch', 'no_candidates', 'override', 'seed_class_not_author')),
     reason_detail    TEXT,
+    rules_status     TEXT,
     PRIMARY KEY (seed_id, part_no)
 );
 
@@ -120,6 +121,18 @@ CREATE TABLE IF NOT EXISTS runs (
     git_sha          TEXT,
     pipeline_version TEXT NOT NULL,
     metrics_json     TEXT
+);
+
+CREATE TABLE IF NOT EXISTS run_changes (          -- rows whose result changed in a run
+    run_id        INTEGER NOT NULL REFERENCES runs (run_id),
+    seed_id       INTEGER NOT NULL,
+    part_no       INTEGER NOT NULL,
+    raw_name      TEXT,
+    old_status    TEXT,
+    new_status    TEXT,
+    old_author_id TEXT,
+    new_author_id TEXT,
+    PRIMARY KEY (run_id, seed_id, part_no)
 );
 
 CREATE INDEX IF NOT EXISTS idx_resolutions_author ON resolutions (author_id);

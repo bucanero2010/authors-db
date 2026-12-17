@@ -80,6 +80,10 @@ def coverage(conn) -> dict:
         key = _source_key(row)
         by_source[key] = by_source.get(key, 0) + 1
     matched = by_status.get("matched", 0)
+    automatic = {
+        r[0]: r[1]
+        for r in conn.execute(f"SELECT r.rules_status, COUNT(*) {base} GROUP BY 1 ORDER BY 1")
+    }
     wikidata_only = sum(v for k, v in by_source.items() if k.startswith("wikidata-"))
     secondary = sum(v for k, v in by_source.items() if k.startswith(("openlibrary", "viaf")))
     not_found = [
@@ -102,6 +106,17 @@ def coverage(conn) -> dict:
         "matched": matched,
         "coverage": _pct(matched, total),
         "coverage_wikidata_only": _pct(wikidata_only, total),
+        "automatic": {
+            "by_status": automatic,
+            "coverage": _pct(automatic.get("matched", 0), total),
+            "ambiguous_pct": _pct(automatic.get("ambiguous", 0), total),
+            "not_found_pct": _pct(automatic.get("not_found", 0), total),
+        },
+        "corrected": {
+            "coverage": _pct(matched, total),
+            "ambiguous_pct": _pct(by_status.get("ambiguous", 0), total),
+            "not_found_pct": _pct(by_status.get("not_found", 0), total),
+        },
         "by_source": by_source,
         "ambiguous": by_status.get("ambiguous", 0),
         "ambiguous_pct": _pct(by_status.get("ambiguous", 0), total),
@@ -301,6 +316,49 @@ def consistency(conn, today_year: int | None = None) -> dict:
     }
 
 
+def conflict_examples(conn, limit: int = 10) -> dict:
+    """Authors whose birth/death values disagree, with every stored value, rank and precision."""
+    out = {}
+    for kind, prop in (("birth", "P569"), ("death", "P570")):
+        examples = []
+        for row in conn.execute(
+            f"SELECT author_id, COALESCE(name_en, name_es) AS name FROM authors"  # noqa: S608
+            f" WHERE confirmed = 1 AND {kind}_conflict = 1 ORDER BY author_id LIMIT ?",
+            (limit,),
+        ):
+            values = [
+                {"value": v[0], "rank": v[1], "precision": v[2], "calendar": v[3]}
+                for v in conn.execute(
+                    "SELECT value, rank, precision, calendar FROM author_facts WHERE author_id = ?"
+                    " AND property = ? ORDER BY value",
+                    (row["author_id"], prop),
+                )
+            ]
+            examples.append({"author_id": row["author_id"], "name": row["name"], "values": values})
+        out[kind] = examples
+    return out
+
+
+def run_changes(conn) -> dict:
+    """Rows whose status or author_id changed in the latest run that changed anything."""
+    last = conn.execute("SELECT MAX(run_id) FROM run_changes").fetchone()[0]
+    if last is None:
+        return {"run_id": None, "changes": [], "by_transition": {}}
+    rows = [
+        dict(r)
+        for r in conn.execute(
+            "SELECT seed_id, part_no, raw_name, old_status, new_status, old_author_id,"
+            " new_author_id FROM run_changes WHERE run_id = ? ORDER BY seed_id, part_no",
+            (last,),
+        )
+    ]
+    transitions: dict[str, int] = {}
+    for r in rows:
+        key = f"{r['old_status']} -> {r['new_status']}"
+        transitions[key] = transitions.get(key, 0) + 1
+    return {"run_id": last, "changes": rows, "by_transition": dict(sorted(transitions.items()))}
+
+
 def provenance(conn) -> dict:
     last = conn.execute("SELECT * FROM runs ORDER BY run_id DESC LIMIT 1").fetchone()
     metrics = json.loads(last["metrics_json"]) if last else {}
@@ -324,11 +382,14 @@ def provenance(conn) -> dict:
 def thresholds(m: dict) -> list[dict]:
     t = config.THRESHOLDS
     cov, cand, prec = m["coverage"], m["candidates"], m["precision"]
+    auto = cov["automatic"]
     checks = [
-        ("Cobertura con Wikidata sola >= 90 %", cov["coverage_wikidata_only"],
-         cov["coverage_wikidata_only"] >= t["wikidata_coverage_min"]),
-        ("Ambiguos <= 5 %", cov["ambiguous_pct"], cov["ambiguous_pct"] <= t["ambiguous_max"]),
-        ("No encontrados <= 3 %", cov["not_found_pct"], cov["not_found_pct"] <= t["not_found_max"]),
+        ("Cobertura automatica con Wikidata sola >= 90 %", auto["coverage"],
+         auto["coverage"] >= t["wikidata_coverage_min"] and cov["secondary_pct"] == 0),
+        ("Ambiguos automaticos <= 5 %", auto["ambiguous_pct"],
+         auto["ambiguous_pct"] <= t["ambiguous_max"]),
+        ("No encontrados automaticos <= 3 %", auto["not_found_pct"],
+         auto["not_found_pct"] <= t["not_found_max"]),
         ("100 % de ambiguos con >= 2 candidatos, >= 1 elegible y ninguno seleccionado",
          cand["ambiguous_valid_pct"], cand["ambiguous_valid_pct"] == 1.0),
         ("0 coincidencias automaticas con no elegibles",
@@ -355,6 +416,8 @@ def collect(conn: sqlite3.Connection, gold_path: Path = config.GOLD_PATH) -> dic
         "completeness": completeness(conn),
         "duplicates": duplicates(conn),
         "consistency": consistency(conn),
+        "conflict_examples": conflict_examples(conn),
+        "run_changes": run_changes(conn),
         "provenance": provenance(conn),
     }
     metrics["thresholds"] = thresholds(metrics)
@@ -435,6 +498,16 @@ def render(m: dict) -> str:
             [[n, v["n"], v["correct"], _p(v["precision"]), v["wilson95"]] for n, v in rows],
         )
 
+    a, cr = c["automatic"], c["corrected"]
+    lines += ["Cobertura automatica frente a corregida (por overrides):", ""]
+    lines += _table(
+        ["Medida", "Automatica", "Corregida"],
+        [
+            ["cobertura", _p(a["coverage"]), _p(cr["coverage"])],
+            ["ambiguos", _p(a["ambiguous_pct"]), _p(cr["ambiguous_pct"])],
+            ["no encontrados", _p(a["not_found_pct"]), _p(cr["not_found_pct"])],
+        ],
+    )
     o = m["overrides"]
     lines += ["## 5. Overrides", "",
               f"- Aplicados: {o['applied']}; obsoletos: {len(o['stale'])} {o['stale']}.",
@@ -462,12 +535,40 @@ def render(m: dict) -> str:
     lines += ["## 8. Consistencia", ""]
     lines += _table(["Comprobacion", "Casos"], [[a, b] for a, b in s.items()])
 
+    lines += ["Ejemplos de conflictos de fecha (todos los valores no descartados):", ""]
+    for kind, items in m["conflict_examples"].items():
+        lines += [
+            f"- Conflictos de {kind}: {s['birth_conflicts' if kind == 'birth' else 'death_conflicts']}"
+        ]
+        for item in items:
+            values = "; ".join(
+                f"{x['value']} (rank {x['rank']}, precision {x['precision']}, {x['calendar'] or '-'})"
+                for x in item["values"]
+            )
+            lines += [f"  - {item['name']} ({item['author_id']}): {values}"]
+    lines += [""]
+
     v = m["provenance"]
     lines += ["## 9. Procedencia", "",
               f"- `git_sha` de la ultima ejecucion: {v['git_sha']}; version: {v['pipeline_version']}.",
               f"- `retrieved_at`: de {v['retrieved_at_min']} a {v['retrieved_at_max']}.",
               f"- Peticiones frente a respuestas cacheadas (ultima ejecucion): {v['http_last_run']}.",
               f"- Ejecucion en frio (la de mas peticiones): {v['http_cold_run']}.", ""]  # fmt: skip
+    rc = m["run_changes"]
+    lines += ["## 10. Cambios respecto a la ejecucion anterior", ""]
+    if rc["run_id"] is None:
+        lines += ["No se registraron cambios entre ejecuciones.", ""]
+    else:
+        lines += [f"Filas cuyo estado o `author_id` cambio (ejecucion {rc['run_id']}): "
+                  f"{len(rc['changes'])}. Transiciones: {rc['by_transition']}.", ""]  # fmt: skip
+        lines += _table(
+            ["seed_id", "nombre", "estado antes", "estado ahora", "author_id antes", "author_id ahora"],
+            [
+                [r["seed_id"], r["raw_name"], r["old_status"], r["new_status"],
+                 r["old_author_id"] or "", r["new_author_id"] or ""]
+                for r in rc["changes"]
+            ],
+        )  # fmt: skip
     return "\n".join(lines)
 
 
