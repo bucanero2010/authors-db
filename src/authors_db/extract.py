@@ -126,6 +126,8 @@ def extract_author(entity: dict, label_of: Callable[[str], str | None]) -> Autho
     descriptions = entity.get("descriptions", {})
     types = item_ids(entity, "P31")
     entity_type = next((config.ENTITY_TYPES[t] for t in types if t in config.ENTITY_TYPES), None)
+    if entity.get("is_organization"):
+        entity_type = "organization"
 
     gender = None
     for gender_qid in item_ids(entity, "P21"):

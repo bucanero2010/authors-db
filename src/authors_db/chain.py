@@ -187,6 +187,21 @@ def resolve_name(
     return last, all_candidates
 
 
+def _resolve_organization(
+    row: seed.SeedName, generators: Sequence[CandidateGenerator]
+) -> Resolution:
+    """A corporate author gets a record when Wikidata has a matching organization."""
+    for generator in generators:
+        finder = getattr(generator, "organization_candidates", None)
+        if finder is None:
+            continue
+        decision = decide(finder(row.normalized_name), None, len(row.name_key.split()) == 1)
+        if decision.status == MATCHED:
+            return Resolution(row.seed_id, 0, row.normalized_name, row.name_key, decision)
+    decision = _not_an_author(f"seed class {row.seed_class}, no matching organization")
+    return Resolution(row.seed_id, 0, row.normalized_name, row.name_key, decision)
+
+
 def resolve_row(
     row: seed.SeedName,
     generators: Sequence[CandidateGenerator],
@@ -198,7 +213,9 @@ def resolve_row(
 
     if row.seed_class == seed.EMPTY:
         return [Resolution(row.seed_id, 0, "", "", _not_an_author("empty row"))]
-    if row.seed_class in (seed.PLACEHOLDER, seed.ORGANIZATION):
+    if row.seed_class == seed.ORGANIZATION:
+        return [_resolve_organization(row, generators)]
+    if row.seed_class == seed.PLACEHOLDER:
         decision = _not_an_author(f"seed class {row.seed_class}")
         return [Resolution(row.seed_id, 0, row.normalized_name, row.name_key, decision)]
 

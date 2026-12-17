@@ -294,6 +294,60 @@ class WikidataGenerator:
             built = self._collect(name, query_key, config.SEARCH_LIMIT_WIDE, single)
         return built
 
+    def _organization_ids(self, entities: dict[str, dict]) -> set[str]:
+        """Items whose P31 types reach `config.ORGANIZATION` through P279 (subclass of)."""
+        types = {qid: set(item_ids(entity, "P31")) for qid, entity in entities.items()}
+        parents: dict[str, set[str]] = {}
+        frontier = set().union(*types.values()) if types else set()
+        for _ in range(config.ORGANIZATION_ANCESTOR_DEPTH):
+            frontier -= parents.keys()
+            if not frontier:
+                break
+            ids = sorted(frontier)
+            for start in range(0, len(ids), config.ENTITY_BATCH):
+                data = self._api(
+                    action="wbgetentities",
+                    ids="|".join(ids[start : start + config.ENTITY_BATCH]),
+                    props="claims",
+                )
+                for key, entity in data.get("entities", {}).items():
+                    parents[entity.get("id", key)] = set(item_ids(entity, "P279"))
+            frontier = set().union(*(parents.get(q, set()) for q in frontier)) - parents.keys()
+
+        def reaches_organization(qid: str, seen: frozenset = frozenset()) -> bool:
+            if qid == config.ORGANIZATION:
+                return True
+            return any(
+                reaches_organization(parent, seen | {qid})
+                for parent in parents.get(qid, ())
+                if parent not in seen
+            )
+
+        return {qid for qid, own in types.items() if any(reaches_organization(t) for t in own)}
+
+    def organization_candidates(self, name: str) -> list[base.Candidate]:
+        """Candidates for a corporate author: organizations with an exact label or alias."""
+        query_key = name_key(name)
+        ordered: list[str] = []
+        hints: dict[str, str | None] = {}
+        for language in config.SEARCH_LANGUAGES:
+            for hit in self._search(name, language, config.SEARCH_LIMIT):
+                if hit["id"] not in ordered:
+                    ordered.append(hit["id"])
+                hints[hit["id"]] = _better(
+                    hints.get(hit["id"]), search_tier(query_key, hit, config.SEARCH_LANGUAGES)
+                )
+        entities = self.fetch_entities(ordered, config.SEARCH_LANGUAGES) if ordered else {}
+        built = self._rank(query_key, entities, ordered, config.SEARCH_LANGUAGES, hints)
+        organizations = self._organization_ids(entities)
+        for cand in built:
+            if cand.external_id in organizations:
+                cand.eligible, cand.reject_reason = True, None
+                cand.entity = {**cand.entity, "is_organization": True}
+            else:
+                cand.eligible, cand.reject_reason = False, base.REJECT_TYPE
+        return built
+
     def _collect(self, name: str, query_key: str, limit: int, single: bool) -> list[base.Candidate]:
         extra = script_language(name)
         search_languages = (*config.SEARCH_LANGUAGES, *([extra] if extra else []))

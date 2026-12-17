@@ -248,6 +248,7 @@ def overrides(conn) -> dict:
     }
 
 
+PERSONS = "confirmed = 1 AND COALESCE(entity_type, '') <> 'organization'"  # person fields only
 COMPLETENESS_FIELDS = (
     "name_es name_en description gender birth_year death_year wikipedia_es wikipedia_en viaf "
     "isni openlibrary_id bne_id"
@@ -255,10 +256,10 @@ COMPLETENESS_FIELDS = (
 
 
 def completeness(conn) -> dict:
-    total = _one(conn, "SELECT COUNT(*) FROM authors WHERE confirmed = 1")
+    total = _one(conn, f"SELECT COUNT(*) FROM authors WHERE {PERSONS}")
     fields = {
         f: _pct(
-            _one(conn, f"SELECT COUNT(*) FROM authors WHERE confirmed = 1 AND {f} IS NOT NULL"),
+            _one(conn, f"SELECT COUNT(*) FROM authors WHERE {PERSONS} AND {f} IS NOT NULL"),
             total,
         )  # noqa: S608
         for f in COMPLETENESS_FIELDS
@@ -268,7 +269,7 @@ def completeness(conn) -> dict:
         count = _one(
             conn,
             f"SELECT COUNT(DISTINCT a.author_id) FROM authors a JOIN {table} t ON t.author_id ="  # noqa: S608
-            " a.author_id WHERE a.confirmed = 1",
+            " a.author_id WHERE a.confirmed = 1 AND COALESCE(a.entity_type, '') <> 'organization'",
         )
         fields[key] = _pct(count, total)
     has_works = conn.execute(
@@ -530,7 +531,7 @@ def render(m: dict) -> str:
               f"- Estados con overrides (corregidos): {o['status_with_overrides']}.", ""]  # fmt: skip
 
     cp = m["completeness"]
-    lines += [f"## 6. Completitud por campo (`confirmed=1`, n={cp['confirmed_authors']})", ""]
+    lines += [f"## 6. Completitud por campo (personas con `confirmed=1`, n={cp['confirmed_authors']})", ""]
     lines += _table(["Campo", "Con valor"], [[a, _p(b)] for a, b in cp["fields"].items()])
     lines += ["Limitacion conocida: la completitud de obras notables (P800) depende de Wikidata y "
               "no se corrige.", ""]  # fmt: skip

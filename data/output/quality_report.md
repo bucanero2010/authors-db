@@ -29,8 +29,8 @@ Generado por `python -m authors_db report` a partir de `data/output/authors.db`.
 | Estado | Resoluciones |
 |---|---|
 | ambiguous | 13 |
-| matched | 627 |
-| not_an_author | 9 |
+| matched | 629 |
+| not_an_author | 7 |
 | not_found | 2 |
 
 ## 2. Cobertura (filas de clase `person`)
@@ -54,10 +54,10 @@ Partes de filas con varios autores: {'matched': 2}.
 
 ## 3. Candidatos
 
-- Filas en `resolution_candidates`: 2459; media por resolucion: 3.78; media por ambiguo: 7.85.
+- Filas en `resolution_candidates`: 2471; media por resolucion: 3.8; media por ambiguo: 7.85.
 - Ambiguos con al menos 2 candidatos, 1 elegible y ninguno seleccionado: 100.0 %.
-- Candidatos no elegibles por motivo: {'occupation': 289, 'type': 1211}.
-- Autores con `confirmed=1`: 555; con `confirmed=0`: 18.
+- Candidatos no elegibles por motivo: {'occupation': 289, 'type': 1216}.
+- Autores con `confirmed=1`: 557; con `confirmed=0`: 18.
 
 ## 4. Precision frente a la muestra de referencia
 
@@ -85,10 +85,10 @@ Cobertura automatica frente a corregida (por overrides):
 
 - Aplicados: {'not_an_author': 1, 'select': 4}; obsoletos: 0 [].
 - Filas decididas por override: 5.
-- Estados solo automaticos: {'ambiguous': 16, 'matched': 624, 'not_an_author': 8, 'not_found': 3}.
-- Estados con overrides (corregidos): {'ambiguous': 13, 'matched': 627, 'not_an_author': 9, 'not_found': 2}.
+- Estados solo automaticos: {'ambiguous': 16, 'matched': 626, 'not_an_author': 6, 'not_found': 3}.
+- Estados con overrides (corregidos): {'ambiguous': 13, 'matched': 629, 'not_an_author': 7, 'not_found': 2}.
 
-## 6. Completitud por campo (`confirmed=1`, n=555)
+## 6. Completitud por campo (personas con `confirmed=1`, n=555)
 
 | Campo | Con valor |
 |---|---|
@@ -164,16 +164,16 @@ Ejemplos de conflictos de fecha (todos los valores no descartados):
 
 ## 9. Procedencia
 
-- `git_sha` de la ultima ejecucion: 8cfdb38981cb6a8dc2247c5c54bec76ddd1fc641; version: 0.1.0.
-- `retrieved_at`: de 2026-12-17T12:12:41Z a 2026-12-17T14:12:14Z.
-- Peticiones frente a respuestas cacheadas (ultima ejecucion): {'www.wikidata.org': {'cached': 2672, 'requests': 0}}.
+- `git_sha` de la ultima ejecucion: cb10c1e5a17fdd1300380d1193e4434cc2a382f6; version: 0.1.0.
+- `retrieved_at`: de 2026-12-17T12:12:41Z a 2026-12-17T16:42:28Z.
+- Peticiones frente a respuestas cacheadas (ultima ejecucion): {'www.wikidata.org': {'cached': 2691, 'requests': 0}}.
 - Ejecucion en frio (la de mas peticiones): {'www.wikidata.org': {'cached': 48, 'requests': 1891}}.
 
 ## 10. Cambios respecto a la ejecucion anterior
 
-Filas cuyo estado o `author_id` cambio (ejecucion 15): 2. Transiciones: {'not_found -> matched': 2}.
+Filas cuyo estado o `author_id` cambio (ejecucion 16): 2. Transiciones: {'not_an_author -> matched': 2}.
 
 | seed_id | nombre | estado antes | estado ahora | author_id antes | author_id ahora |
 |---|---|---|---|---|---|
-| 364 | S. Y. Agnon | not_found | matched |  | wd:Q133042 |
-| 530 | Ernesto Che Guevara | not_found | matched |  | wd:Q5809 |
+| 221 | Real Academia Española | not_an_author | matched |  | wd:Q11993457 |
+| 269 | Lonely Planet | not_an_author | matched |  | wd:Q17957 |

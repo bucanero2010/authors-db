@@ -235,11 +235,17 @@ def test_michael_jackson_and_john_gardner_are_ambiguous(conn):
     assert resolve(conn, "Shelley")["status"] == "ambiguous"
 
 
-@pytest.mark.parametrize(
-    "raw", ["Anónimo", "VV.AA.", "Real Academia Española", "Cide Hamete Benengeli"]
-)
+@pytest.mark.parametrize("raw", ["Anónimo", "VV.AA.", "Cide Hamete Benengeli"])
 def test_not_an_author(conn, raw):
     assert resolve(conn, raw)["status"] == "not_an_author"
+
+
+@pytest.mark.parametrize("raw", ["Real Academia Española", "Lonely Planet"])
+def test_corporate_authors_have_a_record(conn, raw):
+    row = resolve(conn, raw)
+    assert row["status"] == "matched"
+    kind = scalar(conn, "SELECT entity_type FROM authors WHERE qid = ?", row["qid"])
+    assert kind == "organization"
 
 
 @pytest.mark.parametrize("raw", ["Tomás Ibarrola Sáenz", "Lucía Benavente Ortuño"])

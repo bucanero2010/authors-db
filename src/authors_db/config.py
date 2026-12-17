@@ -101,6 +101,11 @@ PSEUDONYM_TYPES = {
 }
 ELIGIBLE_TYPES = frozenset({HUMAN, *PSEUDONYM_TYPES})
 
+# Corporate authors (seed class `organization`): an item counts as an organization when its
+# P31 types reach this class through P279 (subclass of), up to this many levels.
+ORGANIZATION = "Q43229"
+ORGANIZATION_ANCESTOR_DEPTH = 6
+
 # Writing-related occupations (P106). A human needs at least one of them.
 # Verified against Wikidata labels on 2026-12-17.
 WRITING_OCCUPATIONS = {

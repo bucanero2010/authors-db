@@ -2,16 +2,16 @@
   "candidates": {
     "ambiguous_valid": 13,
     "ambiguous_valid_pct": 1.0,
-    "authors_confirmed": 555,
+    "authors_confirmed": 557,
     "authors_unconfirmed": 18,
     "automatic_matches_with_non_eligible": 0,
     "mean_per_ambiguous": 7.85,
-    "mean_per_resolution": 3.78,
+    "mean_per_resolution": 3.8,
     "rejected_by_reason": {
       "occupation": 289,
-      "type": 1211
+      "type": 1216
     },
-    "total_rows": 2459
+    "total_rows": 2471
   },
   "completeness": {
     "confirmed_authors": 555,
@@ -533,14 +533,14 @@
     "stale": [],
     "status_automatic_only": {
       "ambiguous": 16,
-      "matched": 624,
-      "not_an_author": 8,
+      "matched": 626,
+      "not_an_author": 6,
       "not_found": 3
     },
     "status_with_overrides": {
       "ambiguous": 13,
-      "matched": 627,
-      "not_an_author": 9,
+      "matched": 629,
+      "not_an_author": 7,
       "not_found": 2
     }
   },
@@ -614,7 +614,7 @@
     "status": "evaluated"
   },
   "provenance": {
-    "git_sha": "8cfdb38981cb6a8dc2247c5c54bec76ddd1fc641",
+    "git_sha": "cb10c1e5a17fdd1300380d1193e4434cc2a382f6",
     "http_cold_run": {
       "www.wikidata.org": {
         "cached": 48,
@@ -623,40 +623,40 @@
     },
     "http_last_run": {
       "www.wikidata.org": {
-        "cached": 2672,
+        "cached": 2691,
         "requests": 0
       }
     },
     "pipeline_version": "0.1.0",
-    "retrieved_at_max": "2026-12-17T14:12:14Z",
+    "retrieved_at_max": "2026-12-17T16:42:28Z",
     "retrieved_at_min": "2026-12-17T12:12:41Z",
-    "runs": 15
+    "runs": 17
   },
   "run_changes": {
     "by_transition": {
-      "not_found -> matched": 2
+      "not_an_author -> matched": 2
     },
     "changes": [
       {
-        "new_author_id": "wd:Q133042",
+        "new_author_id": "wd:Q11993457",
         "new_status": "matched",
         "old_author_id": null,
-        "old_status": "not_found",
+        "old_status": "not_an_author",
         "part_no": 0,
-        "raw_name": "S. Y. Agnon",
-        "seed_id": 364
+        "raw_name": "Real Academia Española",
+        "seed_id": 221
       },
       {
-        "new_author_id": "wd:Q5809",
+        "new_author_id": "wd:Q17957",
         "new_status": "matched",
         "old_author_id": null,
-        "old_status": "not_found",
+        "old_status": "not_an_author",
         "part_no": 0,
-        "raw_name": "Ernesto Che Guevara",
-        "seed_id": 530
+        "raw_name": "Lonely Planet",
+        "seed_id": 269
       }
     ],
-    "run_id": 15
+    "run_id": 16
   },
   "thresholds": [
     {
@@ -705,8 +705,8 @@
     },
     "by_status": {
       "ambiguous": 13,
-      "matched": 627,
-      "not_an_author": 9,
+      "matched": 629,
+      "not_an_author": 7,
       "not_found": 2
     },
     "resolutions": 651,

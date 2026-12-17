@@ -287,7 +287,7 @@ def test_mary_wollstonecraft_godwin_is_ambiguous_until_reviewed(wikidata):
 
 
 def test_placeholders_and_organizations_are_not_authors(wikidata):
-    for raw in ("Anónimo", "VV.AA.", "Real Academia Española", ""):
+    for raw in ("Anónimo", "VV.AA.", ""):
         row = seed.parse_name(1, raw)
         out = chain.resolve_row(row, [wikidata])
         assert [r.decision.status for r in out] == [NOT_AN_AUTHOR]
