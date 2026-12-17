@@ -5,6 +5,45 @@ Construye una base de datos enriquecida de autores a partir de una lista de 650 
 Cada nombre se resuelve contra Wikidata con reglas deterministas (sin IA en ejecución) y el
 resultado queda en SQLite, con exportaciones CSV/JSONL y un informe de calidad.
 
+## Cómo funciona, en una imagen
+
+```mermaid
+flowchart TD
+    A["📋 <b>1. Lista de nombres</b><br/>650 nombres, con erratas, apodos<br/>y nombres repetidos"]
+    B["🧹 <b>2. Limpieza</b><br/>Se arreglan mayúsculas y símbolos.<br/>Se descartan cosas que no son personas<br/>(«Anónimo», «VV.AA.»)"]
+    C["🔎 <b>3. Búsqueda en Wikidata</b><br/>La enciclopedia abierta de datos.<br/>Se buscan todas las personas<br/>que podrían ser ese nombre"]
+    D{"⚖️ <b>4. Decisión</b><br/>¿Hay un candidato claro?<br/>Reglas fijas, sin inteligencia artificial"}
+    E["✅ <b>Autor identificado</b><br/>Se guardan fechas, países,<br/>idiomas y obras principales"]
+    F["❓ <b>Dudoso</b><br/>Varias personas posibles.<br/>No se adivina: lo revisa una persona"]
+    G["🚫 <b>No encontrado</b><br/>Probablemente un nombre inventado"]
+    H["✍️ <b>5. Revisión humana</b><br/>Una persona corrige los casos<br/>dudosos (archivo overrides.csv)"]
+    I[("🗄️ <b>6. Base de datos</b><br/>Un registro por autor<br/>y el motivo de cada decisión")]
+    J["📊 <b>7. Resultados</b><br/>Tablas CSV y JSONL<br/>e informe de calidad"]
+
+    A --> B --> C --> D
+    D -->|"Sí"| E
+    D -->|"Dudoso"| F
+    D -->|"Nada"| G
+    F --> H
+    G --> H
+    H --> I
+    E --> I
+    I --> J
+
+    classDef paso fill:#e8f1fb,stroke:#3b78c4,color:#10304f
+    classDef ok fill:#e6f6ea,stroke:#2e8b4a,color:#0f3a1c
+    classDef duda fill:#fff4d6,stroke:#d09a00,color:#4a3600
+    classDef no fill:#fde8e8,stroke:#c0392b,color:#4d1410
+    class A,B,C,D,I,J paso
+    class E ok
+    class F,H duda
+    class G no
+```
+
+**En una frase:** el programa toma una lista desordenada de nombres, busca cada uno en una
+enciclopedia abierta, decide con reglas claras cuándo está seguro y deja para una persona los casos
+dudosos. Todo queda registrado y se puede repetir con el mismo resultado.
+
 ## Requisitos
 
 Python 3.12 y `pip install -r requirements.txt` (dentro de un entorno virtual). Hace falta conexión
